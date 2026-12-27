@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.0 — 2026-12-27
+
+### Bug Fixes
+- **nodes:** show no data for the processor use a phone cannot report (#23) (#25)
+
 ## v0.2.2 — 2026-12-27
 
 ### Features
