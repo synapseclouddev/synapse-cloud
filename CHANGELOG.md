@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.10.1 — 2026-12-27
+
+### Bug Fixes
+- **dashboard:** keep the page after a revoke when its text was rewritten (#18) (#54)
+- **connect:** say that an application can install tools (#50) (#53)
+
 ## v0.10.0 — 2026-12-27
 
 ### Features
