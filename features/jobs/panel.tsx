@@ -52,15 +52,17 @@ export function JobPanel({ id, task, onTask, onClose }: Props) {
 
   const page = usePoll<TaskPage>(`${base}/tasks?${params}`, INTERVAL, () => !settled);
   const tasks = page.data?.items ?? null;
-  const listed = tasks?.find((item) => item.task_id === task);
+  const shown = task ?? (tasks?.find((item) => item.status === "failed") ?? tasks?.[0])?.task_id ?? null;
+  const listed = tasks?.find((item) => item.task_id === shown);
   const fetched = usePoll<Task>(task !== null && tasks && !listed ? `${base}/tasks/${task}` : null, INTERVAL, () => !settled);
   const selected = listed ?? fetched.data;
+  const open = job.status !== 404 && (job.data || tasks || shown !== null);
 
   useEffect(() => {
-    if (task === null && tasks?.length) {
-      onTask((tasks.find((item) => item.status === "failed") ?? tasks[0]).task_id);
+    if (task === null && shown !== null) {
+      onTask(shown);
     }
-  }, [task, tasks, onTask]);
+  }, [task, shown, onTask]);
 
   return (
     <aside aria-label="Job details" className="absolute inset-0 z-20 flex min-h-0 flex-col bg-surface lg:static lg:w-[39%] lg:min-w-[430px] lg:shrink-0 lg:border-l lg:border-border">
@@ -83,16 +85,16 @@ export function JobPanel({ id, task, onTask, onClose }: Props) {
 
       {job.status === 404 && <p className="px-5 text-sm text-secondary">The server no longer holds this job.</p>}
       {job.error && job.status !== 404 && <p className="px-5 pb-2 text-[13px] text-status-bad">{job.error}. Reconnecting…</p>}
-      {job.loading && <p className="px-5 text-sm text-secondary">Loading job…</p>}
+      {job.loading && !open && <p className="px-5 text-sm text-secondary">Loading job…</p>}
 
-      {job.data && (
+      {open && (
         <div className="flex min-h-0 flex-1 flex-col gap-3 px-5 pb-5">
           <Tabs
             label="Job"
             value={tab}
             onChange={setTab}
             options={[
-              { id: "tasks", label: `Tasks (${count(job.data.total)})` },
+              { id: "tasks", label: job.data ? `Tasks (${count(job.data.total)})` : "Tasks" },
               { id: "logs", label: "Logs" },
             ]}
           />
@@ -100,7 +102,7 @@ export function JobPanel({ id, task, onTask, onClose }: Props) {
           {tab === "tasks" && !expanded && (
             <TasksTable
               tasks={tasks}
-              selected={task}
+              selected={shown}
               status={status}
               page={cursors.length + 1}
               next={page.data?.next_cursor != null}
@@ -117,7 +119,7 @@ export function JobPanel({ id, task, onTask, onClose }: Props) {
           {tab === "logs" && (
             <label className="flex items-center gap-2 text-[13px] text-secondary">
               Task
-              <select aria-label="Task of the log" value={task ?? ""} onChange={(event) => onTask(Number(event.target.value))} className="h-8 min-w-0 flex-1 rounded-control border border-border bg-input px-2">
+              <select aria-label="Task of the log" value={shown ?? ""} onChange={(event) => onTask(Number(event.target.value))} className="h-8 min-w-0 flex-1 rounded-control border border-border bg-input px-2">
                 {selected && !listed && <option value={selected.task_id}>#{selected.task_id}</option>}
                 {tasks?.map((item) => (
                   <option key={item.task_id} value={item.task_id}>
@@ -129,10 +131,11 @@ export function JobPanel({ id, task, onTask, onClose }: Props) {
             </label>
           )}
 
-          {selected && (
+          {shown !== null && fetched.status !== 404 && (
             <TaskLog
-              key={selected.task_id}
+              key={shown}
               job={id}
+              id={shown}
               task={selected}
               expanded={expanded}
               onExpand={tab === "tasks" ? () => setExpanded(!expanded) : undefined}

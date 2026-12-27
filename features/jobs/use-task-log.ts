@@ -1,49 +1,36 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api, type LogChunk } from "@/lib/api";
 
+import { followLog } from "./follow-log";
 import { KEPT, merge } from "./log-chunks";
-
-const INTERVAL = 1500;
 
 export function useTaskLog(job: string, task: number | null, running: boolean, follow: boolean) {
   const [state, setState] = useState<{ key: string; chunks: LogChunk[]; failure: string }>({ key: "", chunks: [], failure: "" });
   const path = task === null ? "" : `/v1/history/${encodeURIComponent(job)}/tasks/${task}/log`;
+
+  const follower = useRef<ReturnType<typeof followLog>>(null);
 
   useEffect(() => {
     if (!path) {
       return;
     }
 
-    const abort = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
+    const opened = followLog({
+      path,
+      read: (target, signal) => api.read<LogChunk>(target, signal),
+      hidden: () => document.hidden,
+      accept: (tail) => setState((last) => ({ key: path, chunks: merge(last.key === path ? last.chunks : [], tail), failure: "" })),
+      fail: (reason) => setState((last) => ({ key: path, chunks: last.key === path ? last.chunks : [], failure: reason.message })),
+    });
 
-    const load = async () => {
-      if (!document.hidden) {
-        try {
-          const tail = await api.read<LogChunk>(path, abort.signal);
+    follower.current = opened;
 
-          setState((last) => ({ key: path, chunks: merge(last.key === path ? last.chunks : [], tail), failure: "" }));
-        } catch (failure) {
-          if (abort.signal.aborted) {
-            return;
-          }
+    return () => opened.stop();
+  }, [path]);
 
-          setState((last) => ({ key: path, chunks: last.key === path ? last.chunks : [], failure: (failure as Error).message }));
-        }
-      }
-
-      if ((running && follow) || document.hidden) {
-        timer = setTimeout(load, INTERVAL);
-      }
-    };
-
-    load();
-
-    return () => {
-      abort.abort();
-      clearTimeout(timer);
-    };
+  useEffect(() => {
+    follower.current?.follow(running && follow);
   }, [path, running, follow]);
 
   const current = state.key === path;
