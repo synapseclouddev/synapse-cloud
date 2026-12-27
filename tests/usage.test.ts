@@ -18,6 +18,19 @@ test("totals of nodes without data are empty", () => {
   assert.equal(totals([node(4)]).reporting, 0);
 });
 
+test("a phone counts for the memory and not for the CPU", () => {
+  const phone = { ...usage, cpu_percent: undefined };
+
+  assert.deepEqual(totals([node(2, usage), node(8, phone)]), { reporting: 2, cores: 2, cpu: 50, memoryUsed: 8192, memoryTotal: 16384 });
+  assert.equal(totals([node(8, phone)]).cores, 0);
+});
+
+test("a history leaves out the samples without a value", () => {
+  const history = [{ memory_used_mb: 0 }, { cpu_percent: 100, memory_used_mb: 0 }];
+
+  assert.equal(points(history, (sample) => sample.cpu_percent, 59, 32), "59.0,1.0");
+});
+
 test("values are bounded and formatted", () => {
   assert.equal(percent(3, 0), 0);
   assert.equal(percent(30, 20), 100);

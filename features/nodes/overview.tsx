@@ -34,24 +34,23 @@ export function ClusterOverview({ nodes }: { nodes: Node[] }) {
       <ClusterMetric icon={Monitor} label="Active nodes" unit={`of ${nodes.length}`}>
         {active.length}
       </ClusterMetric>
-      {used.reporting ? (
-        <>
-          <ClusterMetric icon={Cpu} label="CPU in use" unit={`of ${used.cores} cores`}>
-            {used.cpu}%
-          </ClusterMetric>
-          <ClusterMetric icon={MemoryStick} label="Memory in use" unit={`of ${size(used.memoryTotal)} GB`}>
-            {size(used.memoryUsed)}
-          </ClusterMetric>
-        </>
+      {used.cores ? (
+        <ClusterMetric icon={Cpu} label="CPU in use" unit={`of ${used.cores} cores`}>
+          {used.cpu}%
+        </ClusterMetric>
       ) : (
-        <>
-          <ClusterMetric icon={Cpu} label="CPU cores" unit="no usage data">
-            {sum(active, "cpus")}
-          </ClusterMetric>
-          <ClusterMetric icon={MemoryStick} label="RAM" unit="GB, no usage data">
-            {gigabytes(sum(active, "memory_mb"))}
-          </ClusterMetric>
-        </>
+        <ClusterMetric icon={Cpu} label="CPU cores" unit="no usage data">
+          {sum(active, "cpus")}
+        </ClusterMetric>
+      )}
+      {used.reporting ? (
+        <ClusterMetric icon={MemoryStick} label="Memory in use" unit={`of ${size(used.memoryTotal)} GB`}>
+          {size(used.memoryUsed)}
+        </ClusterMetric>
+      ) : (
+        <ClusterMetric icon={MemoryStick} label="RAM" unit="GB, no usage data">
+          {gigabytes(sum(active, "memory_mb"))}
+        </ClusterMetric>
       )}
       <ClusterMetric icon={Play} label="Running">
         {sum(nodes, "running")}
