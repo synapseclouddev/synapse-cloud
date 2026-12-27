@@ -101,7 +101,7 @@ function NodeCard({ node, ...handlers }: { node: Node } & NodeHandlers) {
         ))}
       </dl>
 
-      <div className="flex items-end justify-between gap-3 border-t border-border pt-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-3">
         <NodeCapabilities node={node} />
         <NodeActions node={node} {...handlers} />
       </div>
