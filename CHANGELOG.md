@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.10.1 — 2026-12-27
+
+### Bug Fixes
+- **connect:** say that an application can install tools (#50) (#53)
+
 ## v0.10.0 — 2026-12-27
 
 ### Features
