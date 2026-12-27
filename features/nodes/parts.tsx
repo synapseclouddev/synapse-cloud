@@ -71,6 +71,12 @@ export function NodeCapabilities({ node }: { node: Node }) {
         </span>
       ))}
 
+      {node.tools?.map((tool) => (
+        <span key={`tool ${tool.name}`} title={`${tool.name} ${tool.version}`} className="rounded-md border border-border px-2 py-0.5 font-mono text-xs text-muted-foreground">
+          {tool.name} {tool.version}
+        </span>
+      ))}
+
       {node.taints?.map((taint) => (
         <span key={`taint ${taint}`} title="Runs only the jobs that tolerate this" className="max-w-full truncate rounded-md border border-status-warn/40 bg-status-warn/10 px-2 py-0.5 font-mono text-xs text-status-warn">
           refuses: {taint}
@@ -92,11 +98,18 @@ export interface NodeHandlers {
   onRevoke: (node: Node) => void;
   onDrain: (node: Node) => void;
   onLimit: (node: Node) => void;
+  onTools: (node: Node) => void;
 }
 
-export function NodeActions({ node, onRevoke, onDrain, onLimit }: { node: Node } & NodeHandlers) {
+export function NodeActions({ node, onRevoke, onDrain, onLimit, onTools }: { node: Node } & NodeHandlers) {
   return (
     <div className="flex items-center gap-2">
+      {node.tools && (
+        <Button size="sm" variant="outline" className="h-7" title="See the tools of this machine and install one" onClick={() => onTools(node)}>
+          Tools
+        </Button>
+      )}
+
       {node.limits && (
         <Button size="sm" variant="outline" className="h-7" title="Limit the processors, the memory and the hours" onClick={() => onLimit(node)}>
           Limits

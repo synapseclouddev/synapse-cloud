@@ -63,6 +63,10 @@ export function AddMachine({ open, onClose }: { open: boolean; onClose: () => vo
           Whoever has the admin token can run any command on that machine, without a sandbox.
         </p>
 
+        <p className="text-sm text-secondary">
+          You can ask that machine to install missing tools from here. This is allowed by default: add <span className="font-mono">--no-remote-install</span> to the command to refuse it.
+        </p>
+
         {target && <Snippet label="Join token" text={target.join} />}
 
         <p className="text-xs text-muted-foreground">The join token only adds machines. It cannot read results or send work.</p>

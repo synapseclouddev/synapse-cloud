@@ -103,7 +103,7 @@ export function MachineProvider({ children }: { children: ReactNode }) {
   }
 
   if (!machine.mode) {
-    return <Setup error={problem || machine.error} cluster={machine.cluster} onStart={start} />;
+    return <Setup error={problem || machine.error} cluster={machine.cluster} remoteInstall={machine.remote_install} onStart={start} />;
   }
 
   return (
