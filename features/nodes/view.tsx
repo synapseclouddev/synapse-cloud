@@ -15,6 +15,7 @@ import { AddMachine } from "./add-machine";
 import { LimitsDialog } from "./limits-dialog";
 import { ClusterOverview } from "./overview";
 import { NodesTable } from "./table";
+import { ToolsDialog } from "./tools-dialog";
 
 export function NodesView() {
   const { nodes, loaded, error: unreachable, refresh } = useCluster();
@@ -22,9 +23,12 @@ export function NodesView() {
   const [adding, setAdding] = useState(false);
   const [target, setTarget] = useState<Node | null>(null);
   const [limited, setLimited] = useState<Node | null>(null);
+  const [tooled, setTooled] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [refused, setRefused] = useState("");
+
+  const equipped = nodes.find((node) => node.agent_id === tooled);
 
   const close = () => {
     setTarget(null);
@@ -84,7 +88,7 @@ export function NodesView() {
           <ClusterOverview nodes={nodes} />
 
           {nodes.length ? (
-            <NodesTable nodes={nodes} onRevoke={setTarget} onDrain={drain} onLimit={setLimited} />
+            <NodesTable nodes={nodes} onRevoke={setTarget} onDrain={drain} onLimit={setLimited} onTools={(node) => setTooled(node.agent_id)} />
           ) : (
             <EmptyState icon={Monitor} title="No machine yet" text="Add a computer to this cluster to start running work." action={add} />
           )}
@@ -92,6 +96,8 @@ export function NodesView() {
       )}
 
       {limited?.limits && <LimitsDialog key={limited.agent_id} node={{ ...limited, limits: limited.limits }} onClose={() => setLimited(null)} onSaved={refresh} />}
+
+      {equipped && <ToolsDialog key={equipped.agent_id} node={equipped} onClose={() => setTooled("")} onAsked={refresh} />}
 
       <ConfirmDialog
         key={target?.agent_id}

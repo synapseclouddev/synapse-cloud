@@ -7,6 +7,8 @@ import { Field, Input } from "@/components/ui/input";
 import { desktop, type Machine } from "@/lib/desktop";
 import { passwordProblem } from "@/lib/token";
 
+import { RemoteInstallChoice } from "./remote-install";
+
 type Start = (begin: () => Promise<Machine>) => Promise<void>;
 
 function RunServer({ busy, cluster, onStart }: { busy: boolean; cluster: Machine["cluster"]; onStart: Start }) {
@@ -81,7 +83,8 @@ function RunServer({ busy, cluster, onStart }: { busy: boolean; cluster: Machine
   );
 }
 
-function JoinCluster({ busy, onStart }: { busy: boolean; onStart: Start }) {
+function JoinCluster({ busy, remoteInstall, onStart }: { busy: boolean; remoteInstall: boolean; onStart: Start }) {
+  const [allowed, setAllowed] = useState(remoteInstall);
   const [address, setAddress] = useState("");
   const [owner, setOwner] = useState(false);
   const [token, setToken] = useState("");
@@ -90,7 +93,11 @@ function JoinCluster({ busy, onStart }: { busy: boolean; onStart: Start }) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    onStart(() => (owner ? desktop.signIn(address, { email, password }) : desktop.join(address, token)));
+    onStart(async () => {
+      await desktop.remoteInstall(allowed);
+
+      return owner ? desktop.signIn(address, { email, password }) : desktop.join(address, token);
+    });
   };
 
   return (
@@ -127,6 +134,8 @@ function JoinCluster({ busy, onStart }: { busy: boolean; onStart: Start }) {
             </Field>
           )}
 
+          <RemoteInstallChoice allowed={allowed} onChange={setAllowed} />
+
           <Button type="submit" className="w-full" disabled={busy}>
             Join a cluster
           </Button>
@@ -136,7 +145,7 @@ function JoinCluster({ busy, onStart }: { busy: boolean; onStart: Start }) {
   );
 }
 
-export function Setup({ error, cluster, onStart }: { error: string; cluster: Machine["cluster"]; onStart: Start }) {
+export function Setup({ error, cluster, remoteInstall, onStart }: { error: string; cluster: Machine["cluster"]; remoteInstall: boolean; onStart: Start }) {
   const [busy, setBusy] = useState(false);
 
   const start: Start = async (begin) => {
@@ -160,7 +169,7 @@ export function Setup({ error, cluster, onStart }: { error: string; cluster: Mac
 
         <div className="grid items-start gap-4 md:grid-cols-2">
           <RunServer busy={busy} cluster={cluster} onStart={start} />
-          <JoinCluster busy={busy} onStart={start} />
+          <JoinCluster busy={busy} remoteInstall={remoteInstall} onStart={start} />
         </div>
       </div>
     </main>

@@ -6,11 +6,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Snippet } from "@/components/ui/snippet";
 import { cn } from "@/lib/utils";
-import type { Machine } from "@/lib/desktop";
+import { desktop, type Machine } from "@/lib/desktop";
 
 import { DockerCard } from "./docker";
-
 import { useMachine } from "./provider";
+import { RemoteInstallChoice } from "./remote-install";
 
 function connection({ mode, error, agent }: Machine) {
   if (mode === "server") {
@@ -79,6 +79,8 @@ export function MachineView() {
               <span className="text-xs text-muted-foreground">Use it with the command line. Whoever has it controls the cluster.</span>
             </div>
           )}
+
+          {mode === "agent" && <RemoteInstallChoice allowed={machine.remote_install} onChange={(allowed) => void desktop.remoteInstall(allowed)} />}
 
           {!token && <p className="text-sm text-secondary">Leave and join again with the email and password of the owner, or with the admin token, to see the nodes and jobs here.</p>}
         </CardContent>

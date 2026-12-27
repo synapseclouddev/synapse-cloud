@@ -8,6 +8,7 @@ export interface Machine {
   signed_in: boolean;
   addresses: string[];
   shared: boolean;
+  remote_install: boolean;
   token: string | null;
   error: string;
   agent: { joined: boolean; running: number; completed: number; failed: number; message: string } | null;
@@ -49,6 +50,7 @@ export const desktop = {
   signOut: () => call("sign-out", {}),
   join: (address: string, token: string) => call("join", { address, token }),
   leave: () => call("leave", {}),
+  remoteInstall: (allowed: boolean) => call("remote-install", { allowed }),
   docker: () => call<Docker>("docker"),
   dockerAction: (action: NonNullable<Docker["action"]>) => call<Docker>("docker", { action }),
 };

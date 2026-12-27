@@ -26,6 +26,21 @@ export interface NodeLimits {
   hours?: Hours;
 }
 
+export interface Tool {
+  name: string;
+  version: string;
+}
+
+export interface Install {
+  id: string;
+  tool: string;
+  state: "pending" | "running" | "succeeded" | "failed";
+  requested_by: string;
+  requested_ms: number;
+  finished_ms?: number | null;
+  log: string;
+}
+
 export interface Node {
   usage?: Usage;
   history?: Sample[];
@@ -45,6 +60,10 @@ export interface Node {
   on_battery?: boolean;
   drained?: boolean;
   limits?: NodeLimits;
+  tools?: Tool[];
+  remote_install?: boolean;
+  installable?: string[];
+  installs?: Install[];
   key: string;
 }
 
@@ -257,6 +276,12 @@ export const api = {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(limits),
+    }),
+  install: (key: string, tool: string) =>
+    request(`/v1/nodes/${encodeURIComponent(key)}/install`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tool }),
     }),
   revoke: (key: string) => request(`/v1/nodes/${encodeURIComponent(key)}/revoke`, { method: "POST" }),
   putModule: (file: Blob) => json<{ sha: string }>("/v1/modules", { method: "PUT", body: file }),
