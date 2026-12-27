@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.0 — 2026-12-27
+
+### Features
+- **dashboard:** sign people in to the MCP connector (#27) (#29)
+
 ## v0.4.0 — 2026-12-27
 
 ### Features
