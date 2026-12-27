@@ -125,6 +125,8 @@ function Github() {
   );
 }
 
+export const revalidate = 300;
+
 export default async function Home() {
   const release = await releaseAtBuild();
 
@@ -290,7 +292,7 @@ export default async function Home() {
         </Section>
 
         <Section id="download">
-          <Heading eyebrow="Download" title="One binary for every machine">Each file comes from the latest release. The newest features may need a build from the repository.</Heading>
+          <Heading eyebrow="Download" title="One binary for every machine">Files come from the latest release; one marked with another version comes from the last release that had it. The newest features may need a build from the repository.</Heading>
           <div className="mt-10">
             <Downloads initial={release} />
           </div>
