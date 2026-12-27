@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.10.0 — 2026-12-27
+
+### Features
+- **marketing:** show every released feature with mocks of the current interface (#45) (#48)
+
+### Chores
+- **platform:** remove platform.toml (#46) (#47)
+
 ## v0.9.0 — 2026-12-27
 
 ### Features
