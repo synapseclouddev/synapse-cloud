@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.0 — 2026-12-27
+
+### Features
+- show machine tools and install missing ones from the dashboard (#37) (#38)
+
 ## v0.7.0 — 2026-12-27
 
 ### Features
