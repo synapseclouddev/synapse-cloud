@@ -45,7 +45,7 @@ Open http://localhost:3000/dashboard and choose **Create a cluster**. It takes a
 
 `SYNAPSE_API` defaults to `https://server.synapsecloud.dev`. It is also the address shown to agents, so it must be reachable from the machines. The browser calls `/v1/*` on this app, which forwards the request to `SYNAPSE_API` with the address of the visitor in `x-synapse-visitor`, so the server needs no CORS setup. See [Limits](https://github.com/synapseclouddev/synapse/blob/master/docs/deployment.md#limits) for when the server believes it.
 
-**Jobs > View log** shows the output of a task. While a shell or Docker task runs, it refreshes on its own and shows the last 64 KiB; this needs a server and agents with live logs.
+**Jobs > View log** shows the output of a task. While a shell or Docker task runs, new output appears as soon as the server has it, up to the last 64 KiB. This needs agents with live logs. With a server older than 0.12.0 the page asks for the log every 1.5 seconds.
 
 **Workflows** runs the YAML of Synapse, a GitHub Actions workflow or a declarative Jenkinsfile, translated in the browser by `features/workflows/translate`. [Workflows](https://github.com/synapseclouddev/synapse/blob/master/docs/workflows.md#github-actions-and-jenkins) lists what is supported. They run in the server: closing the page stops nothing. This needs a server newer than 0.6.0.
 

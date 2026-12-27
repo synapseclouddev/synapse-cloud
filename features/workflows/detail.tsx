@@ -32,7 +32,7 @@ function StageLog({ job, live }: { job: string; live: boolean }) {
         </select>
       )}
 
-      <TaskLog key={task.task_id} job={job} task={task} expanded={false} className="h-[55vh]" />
+      <TaskLog key={task.task_id} job={job} id={task.task_id} task={task} expanded={false} className="h-[55vh]" />
     </div>
   );
 }

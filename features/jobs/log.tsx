@@ -11,17 +11,18 @@ import { useTaskLog } from "./use-task-log";
 
 interface Props {
   job: string;
-  task: Task;
+  id: number;
+  task: Task | null;
   expanded: boolean;
   onExpand?: () => void;
   className?: string;
 }
 
-export function TaskLog({ job, task, expanded, onExpand, className }: Props) {
-  const running = task.status === "running";
+export function TaskLog({ job, id, task, expanded, onExpand, className }: Props) {
+  const running = task?.status === "running";
   const [follow, setFollow] = useState(true);
   const [error, setError] = useState("");
-  const { text, loading, failure, earlier, loadEarlier } = useTaskLog(job, task.task_id, running, follow);
+  const { text, loading, failure, earlier, loadEarlier } = useTaskLog(job, id, running, follow);
   const box = useRef<HTMLPreElement>(null);
   const atEnd = useRef(true);
 
@@ -48,17 +49,19 @@ export function TaskLog({ job, task, expanded, onExpand, className }: Props) {
     action.catch((reason: Error) => setError(reason.message));
   };
 
-  const files = task.outputs.filter((name) => name !== "output.log" || earlier);
+  const files = (task?.outputs ?? []).filter((name) => name !== "output.log" || earlier);
   const Size = expanded ? Minimize2 : Maximize2;
 
   return (
-    <section aria-label={`Task #${task.task_id} log`} className={cn("flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-input", className)}>
+    <section aria-label={`Task #${id} log`} className={cn("flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-input", className)}>
       <header className="flex items-center justify-between gap-2 border-b border-border py-1 pr-1.5 pl-4">
         <h3 className="min-w-0 truncate text-[13px] font-medium">
-          Task #{task.task_id} · Log
-          <span className="ml-2 font-normal text-secondary">
-            {task.attempts} {task.attempts === 1 ? "attempt" : "attempts"}
-          </span>
+          Task #{id} · Log
+          {task && (
+            <span className="ml-2 font-normal text-secondary">
+              {task.attempts} {task.attempts === 1 ? "attempt" : "attempts"}
+            </span>
+          )}
         </h3>
 
         <div className="flex shrink-0 items-center">
@@ -79,8 +82,8 @@ export function TaskLog({ job, task, expanded, onExpand, className }: Props) {
         </div>
       </header>
 
-      {task.outcome && task.status !== "done" && <p className="border-b border-border px-4 py-2 text-[13px] text-status-bad">{task.outcome}</p>}
-      <TaskHistory task={task} />
+      {task?.outcome && task.status !== "done" && <p className="border-b border-border px-4 py-2 text-[13px] text-status-bad">{task.outcome}</p>}
+      {task && <TaskHistory task={task} />}
       {(failure || error) && <p className="border-b border-border px-4 py-2 text-[13px] text-status-bad">{failure || error}</p>}
 
       <pre ref={box} onScroll={track} className="min-h-0 flex-1 overflow-auto px-4 py-3 font-mono text-xs leading-5 whitespace-pre text-secondary">
@@ -95,7 +98,7 @@ export function TaskLog({ job, task, expanded, onExpand, className }: Props) {
       {files.length > 0 && (
         <div className="flex flex-wrap gap-2 border-t border-border p-2">
           {files.map((name) => (
-            <Button size="sm" variant="outline" key={name} onClick={() => report(api.download(task.task_id, name))}>
+            <Button size="sm" variant="outline" key={name} onClick={() => report(api.download(id, name))}>
               <Download /> {name}
             </Button>
           ))}
