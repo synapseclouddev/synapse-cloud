@@ -12,6 +12,7 @@ import { api, type Node } from "@/lib/api";
 import { useCluster } from "@/lib/cluster";
 
 import { AddMachine } from "./add-machine";
+import { LimitsDialog } from "./limits-dialog";
 import { ClusterOverview } from "./overview";
 import { NodesTable } from "./table";
 
@@ -20,6 +21,7 @@ export function NodesView() {
 
   const [adding, setAdding] = useState(false);
   const [target, setTarget] = useState<Node | null>(null);
+  const [limited, setLimited] = useState<Node | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [refused, setRefused] = useState("");
@@ -82,12 +84,14 @@ export function NodesView() {
           <ClusterOverview nodes={nodes} />
 
           {nodes.length ? (
-            <NodesTable nodes={nodes} onRevoke={setTarget} onDrain={drain} />
+            <NodesTable nodes={nodes} onRevoke={setTarget} onDrain={drain} onLimit={setLimited} />
           ) : (
             <EmptyState icon={Monitor} title="No machine yet" text="Add a computer to this cluster to start running work." action={add} />
           )}
         </>
       )}
+
+      {limited?.limits && <LimitsDialog key={limited.agent_id} node={{ ...limited, limits: limited.limits }} onClose={() => setLimited(null)} onSaved={refresh} />}
 
       <ConfirmDialog
         key={target?.agent_id}
