@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.2 — 2026-12-27
+
+### Features
+- **jobs:** show new log output as soon as the server has it (#17) (#21)
+
+### Bug Fixes
+- **dashboard:** show the error of a screen that fails (#22)
+
 ## v0.2.1 — 2026-12-27
 
 ### Bug Fixes
