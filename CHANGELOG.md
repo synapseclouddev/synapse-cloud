@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.1 — 2026-12-27
+
+### Bug Fixes
+- **download:** list the files of the newest release by publication date (#15)
+
 ## v0.2.0 — 2026-12-27
 
 ### Breaking Changes
