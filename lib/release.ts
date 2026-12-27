@@ -21,7 +21,7 @@ export type ApiRelease = {
 
 export const NO_RELEASE: Release = { version: "", publishedAt: "", files: [] };
 
-const ANDROID_COMMANDS = "APK that also runs shell commands";
+const ANDROID_COMMANDS = "Synapse Linux, the companion for shell commands";
 
 const NAMES: Record<string, System> = { windows: "Windows", macos: "macOS", linux: "Linux" };
 
