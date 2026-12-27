@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.0 — 2026-12-27
+
+### Features
+- **desktop:** install or start Docker from This machine (#35)
+
 ## v0.6.0 — 2026-12-27
 
 ### Features
