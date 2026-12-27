@@ -30,6 +30,7 @@ jobs:
     steps:
       - name: Tag
         id: tag
+        working-directory: .
         env:
           VERSION: ${{ inputs.version }}
         run: |
