@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.10.2 — 2026-12-27
+
+### Bug Fixes
+- **marketing:** early stage footer and wrapping of long words (#51) (#52)
+
 ## v0.10.1 — 2026-12-27
 
 ### Bug Fixes
