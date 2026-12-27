@@ -35,7 +35,7 @@ export default function Terms() {
 
       <h2 id="tokens">Your cluster, account and tokens</h2>
       <ul>
-        <li>The admin token and the owner&apos;s email and password are the keys to your cluster. Whoever has either can run any command, outside any sandbox and with the permissions of the agent&apos;s user, on every machine connected with the command line agent or the desktop app. The Linux version of the Android app also runs commands, with the permissions of that app, and a command there can read the key of the phone. Browsers and the standard Android app run only sandboxed WebAssembly.</li>
+        <li>The admin token and the owner&apos;s email and password are the keys to your cluster. Whoever has either can run any command, outside any sandbox and with the permissions of the agent&apos;s user, on every machine connected with the command line agent or the desktop app. On Android, commands run only when Synapse Linux is installed beside the app, with the permissions of Synapse Linux. Browsers, and the Android app without it, run only sandboxed WebAssembly.</li>
         <li>The join token adds machines to your cluster.</li>
         <li>Keep both tokens secret. A lost admin token cannot be recovered. A revoked machine that still has the join token can join again.</li>
         <li>You are responsible for which machines join, who holds your tokens or password and everything sent through your cluster.</li>
