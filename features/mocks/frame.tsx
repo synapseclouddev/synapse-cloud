@@ -24,7 +24,7 @@ export function Window({ title, children, className, clip }: { title: string; ch
       </div>
 
       {clip ? (
-        <div className="relative max-h-[520px] overflow-hidden after:absolute after:inset-x-0 after:top-[456px] after:h-16 after:bg-linear-to-t after:from-[#0c0c0e] after:to-transparent">
+        <div className="relative max-h-[660px] overflow-hidden after:absolute after:inset-x-0 after:top-[596px] after:h-16 after:bg-linear-to-t after:from-[#0c0c0e] after:to-transparent">
           {children}
         </div>
       ) : children}

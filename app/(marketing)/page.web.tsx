@@ -5,12 +5,14 @@ import { DashboardWindow, Processor, Retries, Sandbox, WasmCube } from "@/compon
 import { AgentsRouter, Cluster, DistributedJob, StepFiles, StepMachines, StepServer } from "@/components/illustrations/scenes";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { button } from "@/components/marketing/button";
-import { Downloads, LandingHeader, Motion, Reveal, Tabs } from "@/features/landing";
-import { AndroidMock } from "@/features/mocks/android";
+import { Downloads, FEATURE_GROUPS, LandingHeader, Motion, Reveal, Tabs, TOOL_GROUPS } from "@/features/landing";
+import { ActivityMock, ConnectionMock, LimitsMock as PhoneLimitsMock, LinuxMock } from "@/features/mocks/android";
 import { SESSIONS, Shell } from "@/features/mocks/cli";
-import { JobsMock, NodesMock, RunMock, WorkflowsMock } from "@/features/mocks/dashboard";
-import { DesktopServerMock, DesktopSetupMock } from "@/features/mocks/desktop";
+import { ConsentMock } from "@/features/mocks/connector";
+import { JobsMock, LimitsMock, NodesMock, RunMock, ToolsMock, WorkflowsMock } from "@/features/mocks/dashboard";
+import { DesktopServerMock, DesktopSetupMock, DesktopWorkerMock } from "@/features/mocks/desktop";
 import { Mock, Window } from "@/features/mocks/frame";
+import { samplePipeline } from "@/features/mocks/pipeline";
 import { REPO } from "@/lib/docs";
 import { releaseAtBuild } from "@/lib/release";
 import { cn } from "@/lib/utils";
@@ -18,11 +20,20 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Synapse: self-hosted distributed computing on your own machines",
-  "Open source compute cluster and job scheduler for the computers you already own. Run shell, Docker and WebAssembly jobs across macOS, Linux and Windows.",
+  "Open source compute cluster for the computers you own. Run commands, containers, WebAssembly and workflows on Linux, macOS, Windows and Android.",
   "/",
 );
 
 const SAMPLE = "Illustration of the interface, with sample data.";
+
+const ANDROID_RELEASES = "https://github.com/synapseclouddev/synapse-mobile/releases/latest";
+const MCP_REPO = "https://github.com/synapseclouddev/synapse-mcp";
+
+const MCP_CONFIG = `{
+  "mcpServers": {
+    "synapse": { "command": "uvx", "args": ["synapsecloud-mcp"] }
+  }
+}`;
 
 const SAVINGS = [
   { title: "Hardware you already paid for", text: "The desktop, mini PC and old notebook sitting idle become capacity for your builds, test shards and batch jobs." },
@@ -31,37 +42,22 @@ const SAVINGS = [
 ];
 
 const STEPS = [
-  { n: "01", title: "Start your server", art: <StepServer />, text: "Run synapse server on a machine your agents can reach. State stays in memory, or in PostgreSQL to survive restarts." },
+  { n: "01", title: "Start your server", art: <StepServer />, text: "Run synapse server on a machine your agents can reach. It keeps its state in SQLite, or in PostgreSQL if you prefer." },
   { n: "02", title: "Join your machines", art: <StepMachines />, text: "Create a cluster with your email, then start one agent per machine with the server address and the join token." },
-  { n: "03", title: "Send work", art: <StepFiles />, text: "Run a command, a workflow or a WebAssembly job from the CLI, the dashboard or Python, and get the results back." },
+  { n: "03", title: "Send work", art: <StepFiles />, text: "Run a command, a workflow or a WebAssembly job from the CLI, the dashboard, an assistant or Python, and get the results back." },
 ];
 
 const FEATURES = [
   { art: <AgentsRouter />, title: "Agents dial out", text: "Agents poll for work, so machines behind NAT need no inbound ports." },
   { art: <WasmCube />, title: "WebAssembly tasks", text: "The same .wasm file runs on x86 and ARM, on macOS, Linux, Windows, Android and in a browser page." },
-  { art: <Sandbox />, title: "Sandboxed and capped", text: "Wasmtime enforces memory, instruction and time limits. A task has no network and sees only its input and output folders." },
+  { art: <Sandbox />, title: "Sandboxed and capped", text: "Wasmtime enforces memory, instruction and time limits. A WebAssembly task has no network and sees only its input and output folders." },
   { art: <Retries />, title: "Leases and retries", text: "A lost machine's task returns to the queue. Failing tasks go to quarantine until you release them." },
   { art: <DashboardWindow />, title: "Dashboard and HTTP API", text: "Follow nodes, jobs, tasks, live logs and resource use from the browser or from your own tools." },
   { art: <Processor />, title: "One binary", text: "The same executable runs the server, the agent and the command line." },
 ];
 
-const MORE = [
-  ["Shell and Docker tasks", "Run one command on your machines, or steps inside an image on those that have Docker."],
-  ["YAML workflows", "Jobs with needs, run by the server. Close your terminal and it keeps going."],
-  ["Shards", "Split one job into parallel copies with $SYNAPSE_SHARD and $SYNAPSE_SHARDS."],
-  ["GitHub Actions and Jenkins files", "The dashboard translates GitHub Actions workflows and declarative Jenkinsfiles, and lists what it leaves out."],
-  ["Placement", "Labels, memory and CPU requests, avoid lists and taints choose where a job runs."],
-  ["Why is it waiting?", "synapse describe shows task events and what each node lacks."],
-  ["Live logs", "Read the output of shell and Docker tasks while they run."],
-  ["Live resource use", "CPU, memory, disk and recent history for each node that reports it."],
-  ["Result validation", "submit --validate runs a task on two machines and compares the files, with a third to decide."],
-  ["Isolated clusters", "Each admin token sees only its own machines and jobs. A node key can be revoked."],
-  ["Browser nodes", "Open /join on your server and a phone or computer runs small WebAssembly tasks while the page is visible."],
-  ["Python SDK", "Send WebAssembly modules and commands from Python 3.9 or newer, with no dependencies."],
-];
-
 const USES = [
-  { title: "Split a slow test suite", text: "Give each spare computer a shard of the tests and read the results in one place." },
+  { title: "Split a slow test suite", text: "Give each spare computer a part of the tests and read one joined report." },
   { title: "Process a folder of files", text: "Resize or convert many files. Inputs are batched across machines and results download to you." },
   { title: "Build on several systems", text: "Send the same steps to a Linux, a macOS and a Windows machine you own." },
   { title: "Reuse an existing pipeline", text: "Paste a GitHub Actions workflow or a Jenkinsfile in the dashboard and run it on your hardware." },
@@ -77,19 +73,23 @@ const QUICKSTART = [
 const LIMITS = [
   "Early-stage software: expect rough edges and breaking changes.",
   "The server has no TLS of its own. Use a trusted network, a VPN or a proxy that adds HTTPS.",
-  "Without PostgreSQL, a server restart loses the queue and the results.",
-  "Files do not pass between workflow jobs, and there is no cron scheduling.",
+  "The container image of the server keeps its state in memory unless you give it a database.",
+  "There is no cron scheduling.",
+  "Translated GitHub Actions and Jenkins pipelines have no secrets, no cache and no artifacts between jobs.",
+  "The Android apps were tested on an emulator, not yet on physical phones.",
+  "The desktop and Windows files are not signed, so the system warns you. Not every release has macOS files.",
   "The speed-up across physical machines has not been measured, so there are no benchmarks here.",
   "Not made for tightly coupled work, such as distributed model training.",
 ];
 
 const FAQ = [
-  ["Is it a hosted service?", "Synapse is software you run. You start your own server and create your own cluster on it, with your email and a password."],
+  ["Is it a hosted service?", "The machines are always yours. The server can be yours too, or you can create a cluster on the public one, server.synapsecloud.dev, and only join your machines to it."],
   ["What does it cost?", "The software is open source under the Apache License 2.0. You supply the machines and pay their power and network."],
-  ["Which systems can work?", "Agents run on macOS, Linux and Windows. Android has its own app, and a browser page can join for small tasks. Browser nodes run WebAssembly only, and so does the Android app. To run shell commands on Android too, install its companion, Synapse Linux, which does not hold the key of the phone."],
+  ["Which systems can work?", "Agents run on macOS, Linux and Windows. Android has its own app, and a browser page can join for small tasks. Browser nodes run WebAssembly only, and so does the Android app alone. To run shell commands on Android too, install its companion, Synapse Linux, which does not hold the key of the phone."],
   ["Is it safe to run commands on my machines?", "Shell commands run outside the sandbox, with the permissions of the agent's user. Whoever holds the admin token can run them on your machines, so keep it secret and join only machines you trust. WebAssembly tasks stay sandboxed."],
-  ["Can it run my GitHub Actions workflow?", "The dashboard runs many of them, but not all: there are no secrets, artifacts or cache, and it lists what it leaves out before you run. synapse workflow in the CLI reads only the Synapse format."],
-  ["Is there a desktop app?", "Yes, for Windows and Linux, in the downloads on this page. It runs a server or joins a cluster, runs WebAssembly tasks only, and its server keeps jobs in memory while the app is open."],
+  ["Can it run my GitHub Actions workflow?", "The dashboard runs many of them, but not all: there are no secrets, no cache and no artifacts between jobs, and it lists what it leaves out before you run. synapse workflow in the CLI reads only the Synapse format."],
+  ["Is there a desktop app?", "Yes, in the downloads on this page. It runs a server or joins a cluster while it is open. It runs shell, Docker and WebAssembly tasks, and its server keeps the jobs when you close it. The macOS file may come from an older release than the others."],
+  ["Can an assistant use my cluster?", "Yes, through the MCP server. It runs commands on your machines without a sandbox, so keep the approval of tool calls on. An application key limits what one assistant can do, and it can be limited to containers."],
   ["How long are results kept?", "Finished jobs are deleted after 24 hours and each file is limited to 64 MB, both by default. You can change them on your server."],
 ];
 
@@ -128,22 +128,45 @@ function Github() {
 export const revalidate = 300;
 
 export default async function Home() {
-  const release = await releaseAtBuild();
+  const [release, pipeline] = await Promise.all([releaseAtBuild(), samplePipeline()]);
 
   const dashboard = [
     { id: "nodes", label: "Nodes", mock: <NodesMock /> },
+    { id: "limits", label: "Limits", mock: <LimitsMock /> },
+    { id: "tools", label: "Tools", mock: <ToolsMock /> },
     { id: "jobs", label: "Jobs", mock: <JobsMock /> },
     { id: "run", label: "Run", mock: <RunMock /> },
-    { id: "workflows", label: "Workflows", mock: <WorkflowsMock /> },
+    { id: "workflows", label: "Workflows", mock: <WorkflowsMock {...pipeline} /> },
   ].map(({ id, label, mock }) => ({
     id,
     label,
     panel: (
-      <Mock label={`${label} page of the Synapse web dashboard`} caption={SAMPLE}>
+      <Mock label={`${label} in the Synapse web dashboard`} caption={SAMPLE}>
         <Window title={`${label} · synapse`} clip>{mock}</Window>
       </Mock>
     ),
   }));
+
+  const desktop = [
+    { id: "start", label: "First screen", mock: <DesktopSetupMock /> },
+    { id: "server", label: "Run a server", mock: <DesktopServerMock /> },
+    { id: "worker", label: "Join a cluster", mock: <DesktopWorkerMock /> },
+  ].map(({ id, label, mock }) => ({
+    id,
+    label,
+    panel: (
+      <Mock label={`Desktop app of Synapse: ${label}`} caption={SAMPLE}>
+        <Window title="Synapse" clip>{mock}</Window>
+      </Mock>
+    ),
+  }));
+
+  const phones = [
+    { label: "Activity", text: "What the phone is doing now.", mock: <ActivityMock /> },
+    { label: "Connection", text: "The server, the join token and the name.", mock: <ConnectionMock /> },
+    { label: "Limits", text: "When it may work, and how much it may use.", mock: <PhoneLimitsMock /> },
+    { label: "Synapse Linux", text: "The companion that runs shell commands.", mock: <LinuxMock /> },
+  ];
 
   return (
     <div className="min-h-screen">
@@ -154,7 +177,7 @@ export default async function Home() {
             <div>
               <p className="eyebrow">Open source · self-hosted · early stage</p>
               <h1 className="hero-title mt-6">Your idle computers are a private compute cluster.</h1>
-              <p className="mt-7 max-w-[50ch] text-lg text-secondary">Run tests, builds and batch jobs on the machines you already own. Your own server, your own tokens, no Kubernetes.</p>
+              <p className="mt-7 max-w-[50ch] text-lg text-secondary">Run tests, builds and batch jobs on the machines you already own, from a terminal, a browser or your assistant. No Kubernetes.</p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <a href="#quickstart" className={button({ size: "xl" })}>Get started <ArrowRight aria-hidden className="arrow size-4" /></a>
                 <Github />
@@ -177,37 +200,63 @@ export default async function Home() {
         </Section>
 
         <Section id="product">
-          <Heading eyebrow="Web dashboard" title="See the whole cluster in one screen" accent>Nodes, jobs, a form to run work and a workflow editor. Use it here, or host it and point it at your own server.</Heading>
+          <Heading eyebrow="Web dashboard" title="See the whole cluster in one screen" accent>Machines with their limits and tools, jobs with live logs, a form to run work and a workflow editor. Use it here, or host it and point it at your own server.</Heading>
           <div className="mt-10">
             <Tabs label="Dashboard pages" items={dashboard} />
           </div>
         </Section>
 
         <Section id="desktop">
-          <Heading eyebrow="Desktop app" title="A server or a worker, without a terminal">Choose to run a server or join a cluster. The desktop app runs WebAssembly tasks only, and its server keeps jobs in memory while the app is open.</Heading>
-          <div className="mt-10 grid grid-cols-1 items-start gap-8 xl:grid-cols-2">
-            <Mock label="Desktop app first screen: run a server or join a cluster" caption="Illustration of the first screen.">
-              <Window title="Synapse" clip><DesktopSetupMock /></Window>
-            </Mock>
-            <Mock label="Desktop app running a server" caption={SAMPLE}>
-              <Window title="Synapse" clip><DesktopServerMock /></Window>
-            </Mock>
+          <Heading eyebrow="Desktop app" title="A server or a worker, without a terminal">Run a server or join a cluster while the app is open. It runs shell, Docker and WebAssembly tasks, tells you when Docker is not ready, and brings the whole dashboard with it.</Heading>
+          <div className="mt-10">
+            <Tabs label="Desktop app screens" items={desktop} />
           </div>
         </Section>
 
         <Section id="android">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-            <div>
-              <Heading eyebrow="Android app" title="Put a spare phone to work">The phone runs WebAssembly tasks in the background, under rules its owner sets: charging, Wi-Fi, screen off, battery level, temperature and hours.</Heading>
-              <p className="mt-4 max-w-[62ch] text-secondary">It is built from source for now, tested on an emulator and not yet on physical phones.</p>
-              <Link href="/docs/android" className={cn(button({ variant: "outline", size: "xl" }), "mt-8")}>Android guide</Link>
-            </div>
-            <Mock label="Android app of Synapse, with its status and working rules" caption={SAMPLE} className="text-center">
-              <div className="text-left">
-                <AndroidMock />
-              </div>
-            </Mock>
+          <Heading eyebrow="Android apps" title="Put a spare phone to work">The phone works in the background, under rules its owner sets: charging, Wi-Fi, screen off, battery level, temperature and hours.</Heading>
+          <div className="mt-6 grid gap-4 text-secondary md:grid-cols-2 md:gap-10">
+            <p>Synapse runs WebAssembly tasks that cannot reach the network or your files. Add Synapse Linux, a separate app, and the phone runs shell commands in Debian too, without giving them its key.</p>
+            <p>Both APKs are published. They were tested on an emulator, not yet on physical phones. Install both from the same release. For now, an update means uninstalling the old version first.</p>
           </div>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a href={ANDROID_RELEASES} target="_blank" rel="noopener noreferrer" className={button({ size: "xl" })}>Download the APKs</a>
+            <Link href="/docs/android" className={button({ variant: "outline", size: "xl" })}>Android guide</Link>
+          </div>
+          <ul className="mt-12 grid gap-x-4 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
+            {phones.map(({ label, text, mock }) => (
+              <li key={label} className="min-w-0 text-center">
+                <Mock label={`${label} screen of the Synapse Android apps`} caption={text}>{mock}</Mock>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section id="mcp">
+          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-2">
+            <div className="min-w-0">
+              <Heading eyebrow="MCP server" title="Work from your assistant" accent>Say &quot;run the tests of this project on my Linux machine&quot;. The assistant finds the machine, sends the work and reads the logs and results.</Heading>
+              <dl className="mt-8 divide-y divide-border border-y border-border">
+                {TOOL_GROUPS.map(([object, actions]) => (
+                  <div key={object} className="flex gap-4 py-3">
+                    <dt className="w-24 shrink-0 font-mono text-sm leading-6 text-accent">{object}</dt>
+                    <dd className="min-w-0 text-[15px] leading-6 text-secondary">{actions}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-sm text-muted-foreground">Each tool is an object and an action, such as jobs_run or nodes_list.</p>
+            </div>
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
+              <Mock label="Sign-in page that connects an assistant to a cluster" caption={SAMPLE}>
+                <Window title="Connect · synapse"><ConsentMock /></Window>
+              </Mock>
+              <Shell title="On your computer, with uv" text={"$ uvx synapsecloud-mcp login"} />
+              <Shell title="Configuration of the client" text={MCP_CONFIG} />
+            </div>
+          </div>
+          <p className="mt-8 max-w-[80ch] text-secondary">The hosted connector, <span className="break-all font-mono text-[15px]">https://mcp.synapsecloud.dev/mcp</span>, needs no install: you sign in with the account of your cluster. It accepts only the applications on its list. The others run the package on your computer.</p>
+          <p className="mt-3 max-w-[80ch] text-secondary">Commands run on your machines without a sandbox. Keep the approval of tool calls on.</p>
+          <a href={MCP_REPO} target="_blank" rel="noopener noreferrer" className={cn(button({ variant: "outline", size: "xl" }), "mt-8")}>MCP server guide</a>
         </Section>
 
         <Section id="cli">
@@ -256,17 +305,22 @@ export default async function Home() {
               </ul>
             </Motion>
           </Reveal>
-          <ul className="mt-8 grid gap-x-10 gap-y-6 border-t border-border pt-10 md:grid-cols-2 lg:grid-cols-3">
-            {MORE.map(([title, text]) => (
-              <li key={title} className="flex gap-3">
-                <Check aria-hidden className="mt-1 size-4 shrink-0 text-accent" />
-                <div className="min-w-0">
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="mt-1 break-words text-[15px] leading-6 text-secondary">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {FEATURE_GROUPS.map((group) => (
+            <div key={group.title} className="mt-10 border-t border-border pt-10">
+              <h3 className="feature-title">{group.title}</h3>
+              <ul className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
+                {group.items.map(([title, text]) => (
+                  <li key={title} className="flex gap-3">
+                    <Check aria-hidden className="mt-1 size-4 shrink-0 text-accent" />
+                    <div className="min-w-0">
+                      <h4 className="font-semibold">{title}</h4>
+                      <p className="mt-1 break-words text-[15px] leading-6 text-secondary">{text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </Section>
 
         <Section id="uses">
