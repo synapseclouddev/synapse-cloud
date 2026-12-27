@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
 import { api, type Install, type Node } from "@/lib/api";
 
+import { ToolList } from "./tool-list";
 import { installChoices, underway } from "./tools";
 
 interface Props {
@@ -62,18 +63,7 @@ export function ToolsDialog({ node, onClose, onAsked }: Props) {
     <>
       <Dialog open={!confirming} onClose={onClose} title={`Tools of ${node.name}`} description="Jobs that require a tool go only to the machines that have it." className="max-w-xl">
         <div className="space-y-4">
-          {node.tools?.length ? (
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-              {node.tools.map((found) => (
-                <div key={found.name} className="flex justify-between gap-3">
-                  <dt className="font-mono">{found.name}</dt>
-                  <dd className="truncate text-secondary tabular-nums">{found.version}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <p className="text-sm text-secondary">No tool found on this machine.</p>
-          )}
+          <ToolList tools={node.tools} />
 
           {!node.remote_install && <p className="text-sm text-secondary">Remote installation is not available on this machine. It was turned off there, or its system does not support it.</p>}
 
