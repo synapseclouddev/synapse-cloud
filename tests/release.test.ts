@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { type ApiRelease, describe, selectRelease } from "@/lib/release";
+import { type ApiRelease, describe, fetchRelease, MOBILE_RELEASE_LIST, selectRelease } from "@/lib/release";
 
 function release(tag: string, publishedAt: string, names: string[], flags: Partial<ApiRelease> = {}): ApiRelease {
   const assets = names.map((name) => ({ name, browser_download_url: `https://example.test/${encodeURIComponent(tag)}/${name}` }));
@@ -46,4 +46,28 @@ test("the platform and label come from the file name", () => {
 
 test("no downloads is an error", () => {
   assert.throws(() => selectRelease([release("v0.11.0", "2026-12-27T10:07:47Z", [])]));
+});
+
+const mobile = [
+  release("v0.12.0", "2026-12-28T09:00:00Z", ["Synapse-Android.apk", "Synapse-Android-Play.aab"]),
+  release("v0.13.0-rc.1", "2026-12-29T09:00:00Z", ["Synapse-Android.apk"], { prerelease: true }),
+];
+
+test("the APK comes from the mobile releases and the heading keeps the version of synapse", () => {
+  const selected = selectRelease(releases, mobile);
+  const android = selected.files.filter((file) => file.system === "Android");
+
+  assert.equal(selected.version, "v0.11.0");
+  assert.deepEqual(android.map((file) => file.url), ["https://example.test/v0.12.0/Synapse-Android.apk"]);
+  assert.equal(selected.files.some((file) => file.name.endsWith(".aab")), false);
+});
+
+test("the last APK of synapse stays when the mobile releases cannot be read", async (context) => {
+  context.mock.method(globalThis, "fetch", async (url: string) =>
+    url === MOBILE_RELEASE_LIST ? new Response("", { status: 404 }) : Response.json(releases),
+  );
+
+  const { files } = await fetchRelease();
+
+  assert.equal(files.find((file) => file.system === "Android")?.version, "v0.11.0");
 });
