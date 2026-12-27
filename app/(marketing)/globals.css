@@ -54,7 +54,9 @@
   --color-status-run: var(--status-run);
   --color-card: var(--surface);
   --color-input: var(--input);
+  --color-surface-control: var(--surface-control);
   --spacing-control: 38px;
+  --spacing-card: 20px;
   --radius-card: 10px;
   --radius-control: 7px;
   --color-muted: var(--surface-hover);
@@ -180,11 +182,14 @@ input, select, textarea {
   --surface: #141416;
   --surface-hover: #1c1c1e;
   --surface-selected: #242426;
+  --surface-control: #19191b;
   --input: #0d0d0e;
   --border: #29292d;
   --border-hover: #3c3c40;
   --border-subtle: #28282a;
-  --foreground: #f4f4f5;
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #99999f;
   --action-primary: #f4f4f5;
   --action-primary-text: #0b0b0c;
   --status-warn: #f2ca71;

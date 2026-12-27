@@ -8,9 +8,11 @@
 
 - Create a cluster with an email and a password
 - Add machines with one command and watch their CPU and memory
+- Limit what a machine gives, see its tools and install a missing one
 - Run commands, containers and WebAssembly modules, split into shards
 - Run Synapse, GitHub Actions and declarative Jenkins pipelines as workflows
-- Follow jobs, read logs and download outputs
+- Follow jobs, read live logs, cancel work and download outputs
+- Connect an MCP client to a cluster
 
 ## This repository
 
