@@ -11,8 +11,18 @@ interface Target {
   join: string;
 }
 
+async function address() {
+  const response = await fetch("/config");
+
+  if (!response.ok) {
+    throw new Error(`the dashboard answered ${response.status}`);
+  }
+
+  return response.json();
+}
+
 async function load(): Promise<Target> {
-  const [config, cluster] = await Promise.all([fetch("/config").then((response) => response.json()), api.cluster()]);
+  const [config, cluster] = await Promise.all([address(), api.cluster()]);
 
   return { servers: config.servers ?? [config.server], join: cluster.join_token };
 }

@@ -2,15 +2,12 @@ import type { Metadata } from "next";
 import { DocsShell } from "@/features/docs";
 import { homePage } from "@/lib/docs";
 import { loadDoc, loadIndex } from "@/lib/docs-server";
+import { pageMetadata } from "@/lib/seo";
 
 export function generateMetadata(): Metadata {
   const home = homePage(loadIndex());
 
-  return {
-    title: "Docs · Synapse",
-    description: home?.description,
-    alternates: { canonical: "/docs/" },
-  };
+  return pageMetadata("Docs · Synapse", home?.description, "/docs/");
 }
 
 export default function DocsHome() {

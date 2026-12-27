@@ -44,9 +44,11 @@ function load() {
           edgeLabelBackground: "#111111",
         },
       });
+
       return m.default;
     });
   }
+
   return ready;
 }
 
@@ -67,6 +69,7 @@ export function Mermaid({ code }: { code: string }) {
   }, [code, id]);
 
   if (error) return <pre className="doc-code">{code}</pre>;
+
   if (!svg) return <div className="doc-diagram h-40 animate-pulse" aria-hidden />;
 
   return <div className="doc-diagram" dangerouslySetInnerHTML={{ __html: svg }} />;

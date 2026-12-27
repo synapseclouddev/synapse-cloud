@@ -26,13 +26,13 @@ async function call(path: string, body?: object): Promise<Machine> {
     body: body && JSON.stringify(body),
   });
 
-  const answer = await response.json();
-
   if (!response.ok) {
-    throw new Error(answer.detail);
+    const failure = await response.json().catch(() => null);
+
+    throw new Error(failure?.detail ?? `the app answered ${response.status}`);
   }
 
-  return answer;
+  return response.json();
 }
 
 export const desktop = {

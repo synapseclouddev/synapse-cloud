@@ -15,6 +15,8 @@ const GITHUB_STEP = ["uses", "with", "env", "if", "id", "name", "working-directo
 
 const has = (value: unknown, names: string[]) => !!value && typeof value === "object" && names.some((name) => name in value);
 
+const record = (value: unknown): Record<string, unknown> => (value && typeof value === "object" ? (value as Record<string, unknown>) : {});
+
 export function detect(text: string): Format {
   const code = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*(\/\/|#!).*$/gm, "");
 
@@ -22,7 +24,7 @@ export function detect(text: string): Format {
     return "jenkins";
   }
 
-  let document: any;
+  let document: unknown;
 
   try {
     document = parse(text);
@@ -34,13 +36,13 @@ export function detect(text: string): Format {
     return "github";
   }
 
-  const jobs = Object.values(document?.jobs ?? {}) as any[];
+  const jobs = Object.values(record(record(document).jobs)).map(record);
 
   const foreign = jobs.some(
     (job) =>
       has(job, GITHUB_JOB) ||
-      (Array.isArray(job?.steps) && job.steps.some((step: unknown) => has(step, GITHUB_STEP))) ||
-      (!has(job, NATIVE_ONLY) && [job?.["runs-on"]].flat().some((label) => /^(ubuntu|windows|macos)-|\$\{\{/.test(String(label)))),
+      (Array.isArray(job.steps) && job.steps.some((step: unknown) => has(step, GITHUB_STEP))) ||
+      (!has(job, NATIVE_ONLY) && [job["runs-on"]].flat().some((label) => /^(ubuntu|windows|macos)-|\$\{\{/.test(String(label)))),
   );
 
   return foreign ? "github" : "synapse";

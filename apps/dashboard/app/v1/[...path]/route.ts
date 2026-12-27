@@ -31,6 +31,7 @@ async function proxy(request: NextRequest) {
       method: request.method,
       headers,
       body: request.body,
+      signal: request.signal,
       cache: "no-store",
       duplex: "half",
     } as RequestInit);

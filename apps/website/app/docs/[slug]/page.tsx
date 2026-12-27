@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DocsShell } from "@/features/docs";
 import { findPage, pagesOf } from "@/lib/docs";
 import { loadDoc, loadIndex } from "@/lib/docs-server";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -14,11 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const found = findPage(loadIndex(), slug);
   if (!found) return { title: "Synapse docs" };
 
-  return {
-    title: `${found.page.title} · Synapse docs`,
-    description: found.page.description,
-    alternates: { canonical: `/docs/${slug}/` },
-  };
+  return pageMetadata(`${found.page.title} · Synapse docs`, found.page.description, `/docs/${slug}/`);
 }
 
 export default async function DocPage({ params }: { params: Promise<{ slug: string }> }) {

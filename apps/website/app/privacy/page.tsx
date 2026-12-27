@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Email, Issues, LegalPage } from "@/features/legal/page";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy · Synapse",
-  description: "What the public Synapse server, web app and website collect, why, and for how long.",
-  alternates: { canonical: "/privacy/" },
-};
+export const metadata = pageMetadata(
+  "Privacy Policy · Synapse",
+  "What the public Synapse server, web app and website collect, why, and for how long.",
+  "/privacy/",
+);
 
 export default function Privacy() {
   return (

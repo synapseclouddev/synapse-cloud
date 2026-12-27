@@ -4,7 +4,6 @@ import { createPortal } from "react-dom";
 import { Loader2, X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Button } from "./button";
-import { Field, Input } from "./input";
 import { cn } from "@/lib/utils";
 
 export function Dialog({
@@ -34,6 +33,7 @@ export function Dialog({
 
   useEffect(() => {
     if (!open) return;
+
     const opener = document.activeElement as HTMLElement | null;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -169,9 +169,20 @@ export function ConfirmDialog({
 }) {
   const formId = useId();
   const [fired, setFired] = useState(false);
+  const [wasPending, setWasPending] = useState(!!pending);
+
+  if (wasPending !== !!pending) {
+    setWasPending(!!pending);
+
+    if (!pending) {
+      setFired(false);
+    }
+  }
+
   useEffect(() => {
     if (!open) setFired(false);
   }, [open]);
+
   const busy = !!pending || fired;
   const blocked = busy || !!disabled;
 
@@ -223,84 +234,6 @@ export function ConfirmDialog({
         }}
       >
         {children}
-      </form>
-    </Dialog>
-  );
-}
-
-export function PromptDialog({
-  open,
-  onClose,
-  onSubmit,
-  title,
-  description,
-  label,
-  hint,
-  placeholder,
-  type = "text",
-  submitLabel = "Save",
-  pending,
-  error,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onSubmit: (value: string) => void;
-  title: string;
-  description?: ReactNode;
-  label: string;
-  hint?: string;
-  placeholder?: string;
-  type?: string;
-  submitLabel?: string;
-  pending?: boolean;
-  error?: string | null;
-}) {
-  const [value, setValue] = useState("");
-  useEffect(() => {
-    if (open) setValue("");
-  }, [open]);
-
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title={title}
-      description={description}
-      footer={
-        <>
-          <Button variant="ghost" onClick={onClose} disabled={pending}>
-            Cancel
-          </Button>
-          <Button
-            onClick={() => onSubmit(value)}
-            disabled={pending || !value.trim()}
-          >
-            {pending ? "Working…" : submitLabel}
-          </Button>
-        </>
-      }
-    >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (value.trim()) onSubmit(value);
-        }}
-      >
-        <Field label={label} hint={hint}>
-          <Input
-            type={type}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder={placeholder}
-            className="font-mono"
-            autoFocus
-          />
-        </Field>
-        {error && (
-          <div className="mt-3 text-sm text-foreground border border-foreground rounded-md px-3 py-2">
-            {error}
-          </div>
-        )}
       </form>
     </Dialog>
   );

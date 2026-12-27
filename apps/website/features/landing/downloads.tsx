@@ -8,9 +8,9 @@ import { fetchRelease, type Release, RELEASES } from "@/lib/release";
 const CACHE_KEY = "synapse:latest-release";
 
 const PLATFORMS = [
-  { system: "Windows", files: [{ name: "Synapse-Setup.exe", label: "Installer" }, { name: "synapse-windows-x86_64.zip", label: "x86_64 zip" }] },
-  { system: "macOS", files: [{ name: "synapse-macos-aarch64.tar.gz", label: "Apple silicon" }, { name: "synapse-macos-x86_64.tar.gz", label: "Intel" }] },
-  { system: "Linux", files: [{ name: "synapse-linux-x86_64.tar.gz", label: "x86_64" }, { name: "synapse-linux-aarch64.tar.gz", label: "ARM64" }] },
+  { system: "Windows", files: [{ name: "Synapse-Setup.exe", label: "Installer" }, { name: "synapse-windows-x86_64.zip", label: "x86_64 zip" }, { name: "Synapse-Desktop-windows-x86_64-setup.exe", label: "Desktop app" }] },
+  { system: "macOS", files: [{ name: "synapse-macos-aarch64.tar.gz", label: "Apple silicon" }, { name: "synapse-macos-x86_64.tar.gz", label: "Intel" }, { name: "Synapse-Desktop-macos-aarch64.dmg", label: "Desktop app, Apple silicon" }] },
+  { system: "Linux", files: [{ name: "synapse-linux-x86_64.tar.gz", label: "x86_64" }, { name: "synapse-linux-aarch64.tar.gz", label: "ARM64" }, { name: "Synapse-Desktop-linux-x86_64.deb", label: "Desktop app, deb" }, { name: "Synapse-Desktop-linux-x86_64.AppImage", label: "Desktop app, AppImage" }] },
 ];
 
 function cachedRelease(): Release | null {
@@ -71,7 +71,7 @@ export function Downloads({ initial }: { initial: Release }) {
               <h3 className="feature-title">{platform.system}</h3>
               <div className="mt-5 flex flex-col gap-3">
                 {platform.files.map((file) => (
-                  <a key={file.name} href={`${RELEASES}/latest/download/${file.name}`} className={button({ variant: "outline", size: "xl" })}>
+                  <a key={file.name} href={release.tag ? `${RELEASES}/download/${release.tag}/${file.name}` : RELEASES} className={button({ variant: "outline", size: "xl" })}>
                     <Download aria-hidden className="size-4" /> {file.label}<span className="sr-only"> for {platform.system}</span>
                   </a>
                 ))}
@@ -80,7 +80,8 @@ export function Downloads({ initial }: { initial: Release }) {
           ))}
         </ul>
       )}
-      <a href={`${RELEASES}/latest`} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-1 rounded-md text-secondary transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground">
+      <p className="mt-5 text-secondary">New releases have no files for macOS. Install there from source, as in the quick start.</p>
+      <a href={RELEASES} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-1 rounded-md text-secondary transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground">
         All releases on GitHub <ArrowUpRight aria-hidden className="size-4" strokeWidth={1.75} />
       </a>
     </div>

@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Email, Issues, LegalPage } from "@/features/legal/page";
 import { REPO } from "@/lib/docs";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms of Use · Synapse",
-  description: "The rules for using the public Synapse server, web app and website.",
-  alternates: { canonical: "/terms/" },
-};
+export const metadata = pageMetadata(
+  "Terms of Use · Synapse",
+  "The rules for using the public Synapse server, web app and website.",
+  "/terms/",
+);
 
 export default function Terms() {
   return (
