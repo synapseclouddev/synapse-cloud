@@ -31,6 +31,16 @@ npm run dev
 
 The app talks to the public server unless `SYNAPSE_API` names another one. A container image is published as `ghcr.io/synapseclouddev/synapse-cloud`.
 
+## Checks
+
+```sh
+npm install
+npm run lint
+npm test
+```
+
+Pull requests run checks only. The container image and the website are built from a release tag, when the platform starts their workflows.
+
 ## License
 
 The code is under the [GNU Affero General Public License v3.0](LICENSE).
