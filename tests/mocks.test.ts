@@ -3,8 +3,8 @@ import { test } from "node:test";
 
 import { samplePipeline } from "@/features/mocks/pipeline";
 
-test("the pipeline of the website translates, with each stage in its place", async () => {
-  const { stages, sources } = await samplePipeline();
+test("the pipeline of the website has each stage in its place", () => {
+  const { stages, sources } = samplePipeline();
 
   assert.deepEqual(
     stages.map(({ title, state }) => [title, state]),

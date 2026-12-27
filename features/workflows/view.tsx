@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { LazyCodeEditor } from "@/components/ui/lazy-code-editor";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { StatusIcon } from "@/components/ui/status-icon";
-import { api, type WorkflowInfo, type WorkflowSummary } from "@/lib/api";
+import { api, type Format, type NewStage, type Translation, type WorkflowInfo, type WorkflowSummary } from "@/lib/api";
 import { runWorkflow } from "@/lib/jobs";
 import { usePoll } from "@/lib/use-poll";
 
@@ -20,9 +20,7 @@ import { WorkflowNotes } from "./notes";
 import { WorkflowPipeline } from "./pipeline";
 import { RecentWorkflows } from "./recent";
 import { WorkflowInputs } from "./inputs";
-import { detect, type Entry, type Format } from "./translate";
-import { forget, readGithub } from "./translate/read";
-import { check, describe, inspect } from "./validate";
+import { describe, translateLater, translationRequest } from "./translation";
 
 const STORAGE = "synapse-workflow";
 const SOURCE_STORAGE = "synapse-workflow-source";
@@ -69,8 +67,9 @@ function restore(): Draft {
 
 export function WorkflowView() {
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [parsed, setParsed] = useState(() => ({ draft: INITIAL, ...check(EXAMPLE) }));
-  const [valid, setValid] = useState<Entry[]>(parsed.plan.stages);
+  const [answer, setAnswer] = useState<{ draft: Draft; translation: Translation } | null>(null);
+  const [failure, setFailure] = useState<{ draft: Draft; message: string } | null>(null);
+  const [valid, setValid] = useState<NewStage[]>([]);
   const [shown, setShown] = useState("");
   const [cancelling, setCancelling] = useState("");
   const [accepted, setAccepted] = useState("");
@@ -102,35 +101,31 @@ export function WorkflowView() {
       return;
     }
 
-    let stale = false;
+    return translateLater(
+      translationRequest(draft.text, draft.source, draft.inputs),
+      DEBOUNCE,
+      (translation) => {
+        setAnswer({ draft, translation });
+        setFailure(null);
 
-    const timer = setTimeout(async () => {
-      const next = await inspect(draft.text, { ...splitSource(draft.source), inputs: draft.inputs, read: readGithub });
-
-      if (stale) {
-        return;
-      }
-
-      setParsed({ draft, ...next });
-
-      if (!next.problem) {
-        setValid(next.plan.stages);
-      }
-    }, DEBOUNCE);
-
-    return () => {
-      stale = true;
-      clearTimeout(timer);
-    };
+        if (!translation.problem) {
+          setValid(translation.stages);
+        }
+      },
+      (message) => setFailure({ draft, message }),
+    );
   }, [draft]);
 
-  const { problem, plan } = parsed;
-  const text = draft?.text;
-  const format = useMemo(() => detect(text ?? EXAMPLE), [text]);
-  const current = parsed.draft === draft;
+  const translation = answer?.translation;
+  const problem = translation?.problem ?? null;
+  const notes = translation?.notes ?? [];
+  const sources = translation?.sources ?? [];
+  const format = translation?.format ?? "synapse";
+  const current = !!answer && answer.draft === draft;
+  const unreachable = failure && failure.draft === draft ? failure.message : "";
   const foreign = format !== "synapse";
-  const gaps = plan.notes.filter((note) => note.level === "gap").map((note) => note.message);
-  const risks = foreign ? [...gaps, ...plan.sources].join("\n") : "";
+  const gaps = notes.filter((note) => note.level === "gap").map((note) => note.message);
+  const risks = foreign ? [...gaps, ...sources].join("\n") : "";
   const agreed = !risks || accepted === risks;
   const executed = shown ? run.data : null;
   const cards = useMemo(() => (executed ? started(executed) : drafted(valid)), [executed, valid]);
@@ -160,16 +155,19 @@ export function WorkflowView() {
       return;
     }
 
-    forget();
     change({ text: await file.text(), inputs: {} });
   };
 
   const submit = async () => {
+    if (!translation) {
+      return;
+    }
+
     setBusy(true);
     setError("");
 
     try {
-      show(await runWorkflow(plan.stages));
+      show(await runWorkflow(translation.stages));
     } catch (failure) {
       setError((failure as Error).message);
     } finally {
@@ -197,7 +195,7 @@ export function WorkflowView() {
           <>
             <RecentWorkflows workflows={recent} shown={shown} onShow={show} />
 
-            {draft && foreign && plan.checkout && (
+            {draft && foreign && translation?.checkout && (
               <Input
                 aria-label="Repository and ref"
                 title="Nodes clone it with their own Git access"
@@ -217,11 +215,11 @@ export function WorkflowView() {
       />
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-        {error && (
-          <p role="alert" className="rounded-[6px] border border-status-bad/40 bg-status-bad/10 px-4 py-2.5 text-sm text-status-bad">
-            {error}
+        {[error, unreachable].filter(Boolean).map((message) => (
+          <p key={message} role="alert" className="rounded-[6px] border border-status-bad/40 bg-status-bad/10 px-4 py-2.5 text-sm text-status-bad">
+            {message}
           </p>
-        )}
+        ))}
 
         <Panel>
           <PanelHeader
@@ -262,10 +260,10 @@ export function WorkflowView() {
           )}
         </Panel>
 
-        {draft && foreign && !problem && <WorkflowNotes notes={plan.notes} sources={plan.sources} accepted={agreed} onAccept={(value) => setAccepted(value ? risks : "")} />}
+        {draft && foreign && !problem && <WorkflowNotes notes={notes} sources={sources} accepted={agreed} onAccept={(value) => setAccepted(value ? risks : "")} />}
 
         {draft && foreign && (
-          <WorkflowInputs parameters={plan.parameters} inputs={draft.inputs} onInput={(name, value) => change({ inputs: { ...draft.inputs, [name]: value } })} />
+          <WorkflowInputs parameters={translation?.parameters ?? []} inputs={draft.inputs} onInput={(name, value) => change({ inputs: { ...draft.inputs, [name]: value } })} />
         )}
 
         {cards.length > 0 && (

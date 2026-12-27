@@ -1,32 +1,67 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
+import { setImmediate } from "node:timers/promises";
 
-import { joinSource, splitSource, splitTitle } from "@/features/workflows/card";
+import { drafted, joinSource, splitSource, splitTitle } from "@/features/workflows/card";
 import { CARD_HEIGHT, columns, layout } from "@/features/workflows/graph";
-import { check, describe } from "@/features/workflows/validate";
-import type { NewStage } from "@/lib/api";
+import { describe, translateLater, translationRequest } from "@/features/workflows/translation";
+import type { NewStage, Translation } from "@/lib/api";
 import { runWorkflow } from "@/lib/jobs";
 
-import { plan } from "./support";
+const PARALLEL = [
+  { name: "build", needs: [] },
+  { name: "unit", needs: ["build"] },
+  { name: "integration", needs: ["build"] },
+  { name: "package", needs: ["unit", "integration"] },
+  { name: "deploy", needs: ["package"] },
+];
 
-const job = (needs = "") => `\n    ${needs ? `needs: ${needs}\n    ` : ""}steps:\n      - run: echo ok`;
+const STAGE: NewStage = {
+  name: "test",
+  needs: ["build"],
+  when: "success",
+  optional: false,
+  groups: [],
+  reports: false,
+  shards: 2,
+  command: "npm test",
+  runs_on: ["docker"],
+  image: "node:22",
+  env: {},
+  memory_mb: 0,
+  timeout_secs: 3600,
+  retries: 1,
+  cpu_millis: 500,
+  avoid: ["on-battery"],
+  tolerates: ["gpu"],
+};
 
-const PARALLEL = `jobs:
-  build:${job()}
-  unit:${job("build")}
-  integration:${job("build")}
-  package:${job("[unit, integration]")}
-  deploy:${job("package")}
-`;
+const translation = (values: Partial<Translation> = {}): Translation => ({
+  format: "synapse",
+  stages: [STAGE],
+  notes: [],
+  parameters: [],
+  sources: [],
+  checkout: false,
+  ...values,
+});
 
-const nodes = (text: string) => check(text).plan.stages.map(([name, stage]) => ({ name, needs: stage.needs }));
+function serve(context: TestContext, answer: (path: string, init: RequestInit) => Promise<Response>) {
+  Object.assign(globalThis, { localStorage: { getItem: () => "token" } });
+  context.mock.method(globalThis, "fetch", answer);
+}
+
+const ask = (text: string) =>
+  new Promise<{ answer?: Translation; failure?: string }>((resolve) => {
+    translateLater({ text }, 0, (answer) => resolve({ answer }), (failure) => resolve({ failure }));
+  });
 
 test("groups parallel stages in one column", () => {
-  assert.deepEqual(columns(nodes(PARALLEL)), [["build"], ["unit", "integration"], ["package"], ["deploy"]]);
+  assert.deepEqual(columns(PARALLEL), [["build"], ["unit", "integration"], ["package"], ["deploy"]]);
 });
 
 test("draws one edge per dependency and nothing else", () => {
-  const edges = layout(nodes(PARALLEL), 1600).edges.map((edge) => `${edge.from}>${edge.to}`);
+  const edges = layout(PARALLEL, 1600).edges.map((edge) => `${edge.from}>${edge.to}`);
 
   assert.deepEqual(edges, ["build>unit", "build>integration", "unit>package", "integration>package", "package>deploy"]);
 });
@@ -45,98 +80,101 @@ test("keeps a long pipeline readable and scrollable", () => {
   assert.ok(graph.width > 20000);
 });
 
-test("reports the line of an unknown dependency", () => {
-  const { problem } = check(`jobs:\n  test:${job("compile")}\n`);
+test("draws the card of a stage of the server", () => {
+  const [plain] = drafted([STAGE]);
+  const [named] = drafted([{ ...STAGE, label: "Run Tests (22)", summary: "3 steps" }]);
 
-  assert.equal(describe(problem!), 'Line 3, column 12: Stage "test" depends on unknown stage "compile".');
+  assert.deepEqual([plain.title, plain.text, plain.details, plain.shards], ["test", "$ npm test", ["node:22", "docker"], 2]);
+  assert.deepEqual([named.title, named.text], ["Run Tests (22)", "3 steps"]);
+  assert.deepEqual(splitTitle(named.title), { name: "Run Tests", values: "22" });
 });
 
-test("reports the position of broken YAML", () => {
-  const { problem } = check("jobs:\n  build:\n    steps: [\n");
-
-  assert.ok(problem?.line);
-});
-
-test("reads the retries of a stage", () => {
-  const text = (retries: string) => `jobs:\n  a:\n    retries: ${retries}\n    steps:\n      - run: echo\n`;
-
-  assert.equal(check(text("2")).plan.stages[0][1].retries, 2);
-  assert.match(check(text("11")).problem!.message, /retries/);
-});
-
-test("reads the CPUs of a stage", () => {
-  const text = (cpu: string) => `jobs:\n  a:\n    cpu: ${cpu}\n    steps:\n      - run: echo\n`;
-
-  assert.equal(check(text("1.5")).plan.stages[0][1].cpus, 1.5);
-  assert.match(check(text("lots")).problem!.message, /invalid cpu/);
-});
-
-test("sends the whole workflow in one request", async (context) => {
+test("sends the stages unchanged in one request", async (context) => {
   const sent: { path: string; body: { stages: NewStage[] } }[] = [];
 
-  Object.assign(globalThis, { localStorage: { getItem: () => "token" } });
-  context.mock.method(globalThis, "fetch", async (path: string, init: RequestInit) => {
+  serve(context, async (path, init) => {
     sent.push({ path, body: JSON.parse(String(init.body)) });
 
     return Response.json({ id: "wf-1" });
   });
 
-  const { stages } = check(`jobs:\n  build:${job()}\n  test:\n    needs: build\n    image: node:22\n    shards: 2\n    retries: 1\n    cpu: 0.5\n    avoid: on-battery\n    tolerates: [gpu]\n    steps:\n      - run: npm test\n`).plan;
+  assert.equal(await runWorkflow([STAGE]), "wf-1");
+  assert.deepEqual(sent, [{ path: "/v1/workflows", body: { stages: [STAGE] } }]);
+});
 
-  assert.equal(await runWorkflow(stages), "wf-1");
-  assert.equal(sent.length, 1);
-  assert.equal(sent[0].path, "/v1/workflows");
-  assert.deepEqual(sent[0].body.stages[1], {
-    name: "test",
-    needs: ["build"],
-    when: "success",
-    optional: false,
-    groups: [],
-    reports: false,
-    shards: 2,
-    command: "npm test",
-    runs_on: ["docker"],
-    image: "node:22",
-    env: {},
-    memory_mb: 0,
-    timeout_secs: 3600,
-    retries: 1,
-    cpu_millis: 500,
-    avoid: ["on-battery"],
-    tolerates: ["gpu"],
+test("asks the server with only what was filled in", async (context) => {
+  const sent: { path: string; body: unknown }[] = [];
+
+  serve(context, async (path, init) => {
+    sent.push({ path, body: JSON.parse(String(init.body)) });
+
+    return Response.json(translation());
   });
+
+  assert.deepEqual(translationRequest("a", "", {}), { text: "a" });
+  assert.deepEqual(translationRequest("a", "owner/name#main", { tag: "v1" }), { text: "a", repository: "owner/name", ref: "main", inputs: { tag: "v1" } });
+  assert.deepEqual((await ask("a")).answer, translation());
+  assert.deepEqual(sent, [{ path: "/v1/workflows/translate", body: { text: "a" } }]);
 });
 
-test("rejects cycles, missing steps and bad shard counts", () => {
-  assert.match(check(`jobs:\n  a:${job("b")}\n  b:${job("a")}\n`).problem!.message, /cycle/);
-  assert.match(check("jobs:\n  a:\n    image: alpine\n").problem!.message, /no steps/);
-  assert.match(check(`jobs:\n  a:\n    shards: many\n    steps:\n      - run: echo\n`).problem!.message, /shards/);
+test("ignores the answer for an earlier text and aborts its request", async (context) => {
+  const pending: { signal: AbortSignal; answer: () => void }[] = [];
+  const answers: string[] = [];
+
+  serve(context, (_, init) => {
+    const { text } = JSON.parse(String(init.body));
+
+    return new Promise((resolve) => pending.push({ signal: init.signal!, answer: () => resolve(Response.json(translation({ sources: [text] }))) }));
+  });
+
+  const start = (text: string) => translateLater({ text }, 0, (answer) => answers.push(...answer.sources), assert.fail);
+  const cancel = start("old");
+
+  while (!pending.length) {
+    await setImmediate();
+  }
+
+  cancel();
+  start("new");
+
+  while (pending.length < 2) {
+    await setImmediate();
+  }
+
+  pending[1].answer();
+  pending[0].answer();
+
+  while (!answers.length) {
+    await setImmediate();
+  }
+
+  await setImmediate();
+
+  assert.equal(pending[0].signal.aborted, true);
+  assert.deepEqual(answers, ["new"]);
 });
 
-const github = (steps: string, extra = "") => `on: push\njobs:\n  test:\n${extra}    runs-on: ubuntu-latest\n    steps:\n${steps}`;
+test("gives the problem of the file as an answer", async (context) => {
+  serve(context, async () => Response.json(translation({ stages: [], problem: { message: "no steps", line: 3, column: 5 } })));
 
-test("asks for the repository only when the pipeline needs the code", async () => {
-  const needs = async (text: string) => (await plan(text)).checkout;
+  const { answer, failure } = await ask("jobs:");
 
-  assert.equal(await needs(github("      - run: echo ok\n")), false);
-  assert.equal(await needs(github("      - uses: actions/checkout@v4\n")), true);
-  assert.equal(await needs(github("      - uses: actions/checkout@v4\n        with:\n          repository: a/b\n")), false);
-  assert.equal(await needs(github("      - uses: ./.github/actions/setup\n")), true);
-  assert.equal(await needs("pipeline {\n  agent any\n  stages { stage('a') { steps { sh 'make' } } }\n}\n"), true);
-  assert.equal(await needs("pipeline {\n  agent none\n  stages { stage('a') { steps { echo 'ok' } } }\n}\n"), false);
+  assert.equal(failure, undefined);
+  assert.equal(describe(answer!.problem!), "Line 3, column 5: no steps");
 });
 
-test("tells the jobs of a matrix apart by their values", async () => {
-  const matrix = '    name: Run Tests\n    strategy:\n      matrix:\n        python: ["3.12", "3.13"]\n';
-  const { stages } = await plan(github("      - run: echo ok\n", matrix));
+test("says that an old server cannot translate", async (context) => {
+  for (const status of [404, 405]) {
+    serve(context, async () => new Response("", { status }));
 
-  assert.deepEqual(
-    stages.map(([, stage]) => splitTitle(stage.label!)),
-    [
-      { name: "Run Tests", values: "3.12" },
-      { name: "Run Tests", values: "3.13" },
-    ],
-  );
+    assert.equal((await ask("a")).failure, "This server cannot translate pipelines. Update it to the version of this page.");
+  }
+});
+
+test("reports a failed call apart from the file", async (context) => {
+  serve(context, async () => new Response("synapse server unreachable", { status: 503 }));
+
+  assert.equal((await ask("a")).failure, "The pipeline could not be checked: synapse server unreachable");
 });
 
 test("reads the repository and the ref from one field", () => {

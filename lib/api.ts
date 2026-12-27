@@ -167,6 +167,45 @@ export interface NewStage {
   tolerates?: string[];
 }
 
+export interface TranslationNote {
+  level: "gap" | "change";
+  message: string;
+}
+
+export interface Parameter {
+  name: string;
+  description: string;
+  type: "string" | "boolean" | "choice";
+  options: string[];
+  value: string;
+  required: boolean;
+}
+
+export interface Problem {
+  message: string;
+  line?: number;
+  column?: number;
+}
+
+export type Format = "synapse" | "github" | "jenkins";
+
+export interface TranslationRequest {
+  text: string;
+  repository?: string;
+  ref?: string;
+  inputs?: Record<string, string>;
+}
+
+export interface Translation {
+  format: Format;
+  stages: NewStage[];
+  notes: TranslationNote[];
+  parameters: Parameter[];
+  sources: string[];
+  checkout: boolean;
+  problem?: Problem | null;
+}
+
 export type StageState = "waiting" | "queued" | "running" | "done" | "failed" | "skipped" | "cancelled";
 
 export interface StageInfo {
@@ -296,6 +335,13 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(workflow),
+    }),
+  translate: (pipeline: TranslationRequest, signal: AbortSignal) =>
+    json<Translation>("/v1/workflows/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(pipeline),
+      signal,
     }),
   cancelWorkflow: (id: string) => request(`/v1/workflows/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
   putInput: (task: number, name: string, file: Blob) =>

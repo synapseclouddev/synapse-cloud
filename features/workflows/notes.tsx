@@ -1,4 +1,4 @@
-import type { Note } from "./translate";
+import type { TranslationNote } from "@/lib/api";
 
 function Group({ title, items }: { title: string; items: string[] }) {
   if (!items.length) {
@@ -23,7 +23,7 @@ function Group({ title, items }: { title: string; items: string[] }) {
 const count = (items: string[], one: string, many: string) => (items.length ? `${items.length} ${items.length === 1 ? one : many}` : "");
 
 interface Props {
-  notes: Note[];
+  notes: TranslationNote[];
   sources: string[];
   accepted: boolean;
   onAccept: (accepted: boolean) => void;

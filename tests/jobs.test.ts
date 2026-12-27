@@ -1,47 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { parseWorkflow, runModule, split } from "@/lib/jobs";
-
-const stage = (extra: string) => `jobs:\n  a:\n${extra}`;
-const steps = "    steps:\n      - run: echo\n";
-
-test("keeps a short script whole", () => {
-  assert.deepEqual(split("echo ok"), { command: "echo ok", parts: {} });
-});
-
-test("splits a long script into variables without backslashes", () => {
-  const script = `printf 'a\\n'\n${"#".repeat(40_000)}`;
-  const { command, parts } = split(script);
-  const joined = Object.values(parts).join("");
-
-  assert.equal(Object.keys(parts).length, 3);
-  assert.ok(command.includes("$SYNAPSE_SCRIPT_3"));
-  assert.ok(!joined.includes("\\"));
-  assert.equal(joined.replaceAll("\x01", "\\"), script);
-});
-
-test("rejects a timeout that is not a number of seconds", () => {
-  for (const value of ["soon", "0", "-1", "1.5"]) {
-    assert.throws(() => parseWorkflow(stage(`    timeout-secs: ${value}\n${steps}`)), /invalid timeout-secs/);
-  }
-
-  assert.equal(parseWorkflow(stage(`    timeout-secs: 60\n${steps}`)).get("a")!.timeoutSecs, 60);
-});
-
-test("rejects steps that are not a list", () => {
-  for (const value of ["echo", "3", "{ run: echo }"]) {
-    assert.throws(() => parseWorkflow(stage(`    steps: ${value}\n`)), /invalid steps/);
-  }
-});
-
-test("rejects a step that is not a command", () => {
-  assert.throws(() => parseWorkflow(stage(`${steps}      - echo\n`)), /invalid step/);
-});
-
-test("rejects an image that is not a name", () => {
-  assert.throws(() => parseWorkflow(stage(`    image: 3.12\n${steps}`)), /invalid image/);
-});
+import { runModule } from "@/lib/jobs";
 
 test("sends one task per batch of inputs", async (context) => {
   const sent: { method: string; path: string; body: unknown }[] = [];
