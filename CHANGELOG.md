@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.0 — 2026-12-27
+
+### Features
+- **download:** tell the Linux version of the Android app apart (#40) (#41)
+
+### Bug Fixes
+- **marketing:** say that Android commands run in a companion app without the key (#43) (#44)
+
 ## v0.8.0 — 2026-12-27
 
 ### Features
