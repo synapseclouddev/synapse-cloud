@@ -75,7 +75,10 @@ export default function Privacy() {
             </tr>
             <tr>
               <td>Work you send</td>
-              <td>Commands, arguments, environment variables, workflows, container image names, WebAssembly modules and input files.</td>
+              <td>
+                Commands, arguments, environment variables, workflows, container image names, WebAssembly modules and input files. In the Workflows page, the pipeline text you are
+                editing, its repository, reference and inputs are sent to the server to be translated.
+              </td>
             </tr>
             <tr>
               <td>Results</td>
@@ -143,8 +146,8 @@ export default function Privacy() {
       <ul>
         <li><strong>Hostinger</strong> provides the virtual server that hosts the public server, the web app and this website.</li>
         <li>
-          <strong>GitHub</strong> hosts the project. Your browser contacts GitHub when the downloads list is loaded, when you download a file and when the
-          web app reads a workflow from a repository you name. GitHub receives your IP address under its own privacy policy.
+          <strong>GitHub</strong> hosts the project. Your browser contacts GitHub when the downloads list is loaded and when you download a file. GitHub
+          receives your IP address under its own privacy policy. To translate a pipeline, the server reads from GitHub the actions and files the pipeline uses.
         </li>
         <li>
           <strong>An email (SMTP) provider</strong> delivers the password recovery link, and for that receives your email address and the message.
