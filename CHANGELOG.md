@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.0 — 2026-12-27
+
+### Features
+- **nodes:** set the resource limits of a machine (#24) (#30)
+
 ## v0.3.0 — 2026-12-27
 
 ### Bug Fixes
