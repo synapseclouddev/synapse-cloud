@@ -26,10 +26,12 @@ export type Target = { kind: "doc"; slug: string; hash: string } | { kind: "repo
 
 export function resolveLink(href: string): Target {
   if (href.startsWith("#")) return { kind: "anchor", href };
+
   if (/^[a-z]+:/i.test(href)) return { kind: "external", href };
 
   const [path, hash = ""] = href.split("#");
   const doc = path.match(/^(?:\.\/)?([a-z0-9_-]+)\.md$/i);
+
   if (doc) return { kind: "doc", slug: doc[1], hash: hash ? `#${hash}` : "" };
 
   const repo = path.replace(/^\.\.\//, "");

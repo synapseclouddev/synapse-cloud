@@ -27,7 +27,7 @@ function Pre({ children }: { children?: ReactNode }) {
   const language = /language-(\w+)/.exec(props?.className ?? "")?.[1];
   const code = typeof props?.children === "string" ? props.children : "";
 
-  if (language === "mermaid") return <Mermaid code={code.trim()} />;
+  if (language === "mermaid") return <Mermaid key={code.trim()} code={code.trim()} />;
 
   return (
     <div className="doc-pre">

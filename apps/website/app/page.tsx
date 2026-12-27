@@ -1,5 +1,4 @@
 import { ArrowRight, Check } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DashboardWindow, Processor, Retries, Sandbox, WasmCube } from "@/components/illustrations/objects";
@@ -15,8 +14,13 @@ import { Mock, Window } from "@/features/mocks/frame";
 import { REPO } from "@/lib/docs";
 import { releaseAtBuild } from "@/lib/release";
 import { cn } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata = pageMetadata(
+  "Synapse: self-hosted distributed computing on your own machines",
+  "Open source compute cluster and job scheduler for the computers you already own. Run shell, Docker and WebAssembly jobs across macOS, Linux and Windows.",
+  "/",
+);
 
 const SAMPLE = "Illustration of the interface, with sample data.";
 
