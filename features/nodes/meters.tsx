@@ -28,7 +28,7 @@ function NoData({ capacity }: { capacity: string }) {
 }
 
 export function CpuUsage({ node }: { node: Node }) {
-  if (!node.usage) {
+  if (node.usage?.cpu_percent === undefined) {
     return <NoData capacity={`${node.cpus} cores`} />;
   }
 

@@ -1,7 +1,7 @@
 import { DESKTOP } from "@/lib/desktop";
 
 export interface Usage {
-  cpu_percent: number;
+  cpu_percent?: number;
   memory_used_mb: number;
   memory_total_mb: number;
   disk_free_mb: number | null;
@@ -10,7 +10,7 @@ export interface Usage {
 }
 
 export interface Sample {
-  cpu_percent: number;
+  cpu_percent?: number;
   memory_used_mb: number;
 }
 
