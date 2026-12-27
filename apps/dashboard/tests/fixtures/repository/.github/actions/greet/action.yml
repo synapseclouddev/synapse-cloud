@@ -1,0 +1,29 @@
+name: Greet
+description: Greets a person
+
+inputs:
+  name:
+    description: Who to greet
+    required: true
+  place:
+    description: Where the greeting comes from
+    default: the composite action
+
+outputs:
+  greeting:
+    description: The greeting in capitals
+    value: ${{ steps.make.outputs.text }}
+
+runs:
+  using: composite
+  steps:
+    - run: sh "$GITHUB_ACTION_PATH/greet.sh" "${{ inputs.name }}" "${{ inputs.place }}"
+      shell: bash
+
+    - id: make
+      run: echo "text=$(echo 'hello ${{ inputs.name }}' | tr '[:lower:]' '[:upper:]')" >> "$GITHUB_OUTPUT"
+      shell: bash
+
+    - run: echo never
+      if: inputs.name == 'nobody'
+      shell: bash

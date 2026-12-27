@@ -1,0 +1,10 @@
+{
+  "name": "synapse-cloud",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm --prefix apps/dashboard ci && npm --prefix apps/website ci",
+    "lint": "npm --prefix apps/dashboard run typecheck && npm --prefix apps/website run lint && npm --prefix apps/website run typecheck",
+    "test": "npm --prefix apps/dashboard test"
+  }
+}
