@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.0 — 2026-12-27
+
+### Breaking Changes
+- serve the website and the dashboard from one app (#11) (#12)
+
 ## v0.1.1 — 2026-12-27
 
 ### Bug Fixes
