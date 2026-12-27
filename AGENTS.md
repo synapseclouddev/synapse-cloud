@@ -11,3 +11,5 @@ Never mention AI or AI tools in commit messages, pull request or issue text, cod
 `platform.toml` declares the project; `action-platform release` cuts versions from `LAST_VERSION`; `action-platform gitflow audit` audits a branch before a pull request.
 
 A deploy starts only when the platform dispatches the target's workflow with `workflow_dispatch` (inputs `version`, without the `v`, and `registry`) on an existing release tag. A workflow triggered by `release: published` or `push: tags` starts a deploy by creating a release, which breaks the rule: never write one.
+
+There is one Next.js app, at the root of the repository. Public pages go in `app/(marketing)` and the dashboard in `app/(dashboard)/dashboard`, each with its own layout. Shared code goes in `components`, `features` and `lib`, and tests in `tests`. Name a page `page.web.tsx` when the desktop build must not have it. The desktop app of `synapseclouddev/synapse` builds this repository with `npm run build:desktop` and opens `/dashboard/nodes`: a change to either needs a pull request there.
