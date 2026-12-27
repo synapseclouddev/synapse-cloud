@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.1 — 2026-12-27
+
+### Bug Fixes
+- **ci:** read the release tag before the site directory exists (#9)
+
 ## v0.1.0 — 2026-12-27
 
 ### Features
