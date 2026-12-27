@@ -1,0 +1,20 @@
+name: Answer
+description: Gives an answer
+
+inputs:
+  message:
+    description: What to say
+  loud:
+    description: Whether to say it loud
+    default: true
+  dashed-name:
+    description: An input with a dash
+
+outputs:
+  value:
+    description: The answer
+
+runs:
+  using: node20
+  main: main.js
+  post: post.js
