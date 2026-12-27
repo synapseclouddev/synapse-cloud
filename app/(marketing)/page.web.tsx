@@ -86,7 +86,7 @@ const LIMITS = [
 const FAQ = [
   ["Is it a hosted service?", "Synapse is software you run. You start your own server and create your own cluster on it, with your email and a password."],
   ["What does it cost?", "The software is open source under the Apache License 2.0. You supply the machines and pay their power and network."],
-  ["Which systems can work?", "Agents run on macOS, Linux and Windows. Android has its own app, and a browser page can join for small tasks. Android and browser nodes run WebAssembly only."],
+  ["Which systems can work?", "Agents run on macOS, Linux and Windows. Android has its own app, and a browser page can join for small tasks. Browser nodes and the standard Android app run WebAssembly only. A second Android version also runs shell commands, which can read the key of the phone."],
   ["Is it safe to run commands on my machines?", "Shell commands run outside the sandbox, with the permissions of the agent's user. Whoever holds the admin token can run them on your machines, so keep it secret and join only machines you trust. WebAssembly tasks stay sandboxed."],
   ["Can it run my GitHub Actions workflow?", "The dashboard runs many of them, but not all: there are no secrets, artifacts or cache, and it lists what it leaves out before you run. synapse workflow in the CLI reads only the Synapse format."],
   ["Is there a desktop app?", "Yes, for Windows and Linux, in the downloads on this page. It runs a server or joins a cluster, runs WebAssembly tasks only, and its server keeps jobs in memory while the app is open."],
