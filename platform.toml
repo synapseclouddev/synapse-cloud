@@ -1,0 +1,38 @@
+[project]
+name = "synapse-cloud"
+type = "web"
+stack = ""
+template = ""
+ci = "github"
+language = "node"
+
+[source_host]
+kind = "github"
+repo = "synapseclouddev/synapse-cloud"
+
+[release]
+strategy = "semver"
+changelog = "conventional"
+
+[gitflow.protection]
+enforce = true
+
+[deploy]
+
+[[deploy.targets]]
+name = "dokploy"
+kind = "dokploy"
+run_by = "platform"
+stages = ["web-production"]
+image = "ghcr.io/synapseclouddev/synapse-cloud"
+port = 3000
+health = "/dashboard/nodes"
+env = { SYNAPSE_API = "https://server.synapsecloud.dev" }
+
+[[deploy.targets]]
+name = "image"
+kind = "docker"
+run_by = "github_actions"
+workflow = "image.yml"
+image = "ghcr.io/synapseclouddev/synapse-cloud"
+stages = ["release-production"]
