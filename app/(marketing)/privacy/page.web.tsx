@@ -21,6 +21,7 @@ export default function Privacy() {
       <ul>
         <li>The public server at <code>server.synapsecloud.dev</code>.</li>
         <li>This website and the web app, both at <code>app.synapsecloud.dev</code>.</li>
+        <li>The connector for AI assistants (MCP server) at <code>mcp.synapsecloud.dev</code>.</li>
       </ul>
       <p>
         Synapse is also software you can run yourself. Data on a server run by you or by someone else never reaches the maintainers through that server, and whoever runs it
@@ -147,6 +148,11 @@ export default function Privacy() {
         </li>
         <li>
           <strong>An email (SMTP) provider</strong> delivers the password recovery link, and for that receives your email address and the message.
+        </li>
+        <li>
+          <strong>The assistant you connect</strong> receives, through <code>mcp.synapsecloud.dev</code>, what its tools read: details of your cluster and machines, your account
+          email, logs and results. Its provider handles them under its own privacy policy. The connector opens a session of its own only after you allow it, keeps it in memory for
+          7 days at most, and stores neither the work nor the results. It counts connection attempts by IP address, in memory, for about 15 minutes.
         </li>
         <li>Your own machines receive the commands, modules and files of the work they run.</li>
         <li>Authorities, when the law or a valid order requires it.</li>
