@@ -66,8 +66,8 @@ export function Downloads({ initial }: { initial: Release }) {
               <h3 className="feature-title">{platform.system}</h3>
               <div className="mt-5 flex flex-col gap-3">
                 {platform.files.map((file) => (
-                  <a key={file.name} href={file.url} className={button({ variant: "outline", size: "xl" })}>
-                    <Download aria-hidden className="size-4 shrink-0" /> <span className="min-w-0 break-all">{file.label}{file.version !== release.version && ` (${file.version})`}</span><span className="sr-only"> for {platform.system}</span>
+                  <a key={file.name} href={file.url} className={cn(button({ variant: "outline", size: "xl" }), "h-auto min-h-14 py-3 whitespace-normal")}>
+                    <Download aria-hidden className="size-4 shrink-0" /> <span className="min-w-0 break-words">{file.label}{file.version !== release.version && ` (${file.version})`}</span><span className="sr-only"> for {platform.system}</span>
                   </a>
                 ))}
               </div>

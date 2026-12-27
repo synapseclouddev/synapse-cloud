@@ -89,7 +89,7 @@ const FAQ = [
   ["Which systems can work?", "Agents run on macOS, Linux and Windows. Android has its own app, and a browser page can join for small tasks. Android and browser nodes run WebAssembly only."],
   ["Is it safe to run commands on my machines?", "Shell commands run outside the sandbox, with the permissions of the agent's user. Whoever holds the admin token can run them on your machines, so keep it secret and join only machines you trust. WebAssembly tasks stay sandboxed."],
   ["Can it run my GitHub Actions workflow?", "The dashboard runs many of them, but not all: there are no secrets, artifacts or cache, and it lists what it leaves out before you run. synapse workflow in the CLI reads only the Synapse format."],
-  ["Is there a desktop app?", "It is in review and not part of a release yet. It runs a server or joins a cluster, runs WebAssembly tasks only, and its server keeps jobs in memory while the app is open."],
+  ["Is there a desktop app?", "Yes, for Windows and Linux, in the downloads on this page. It runs a server or joins a cluster, runs WebAssembly tasks only, and its server keeps jobs in memory while the app is open."],
   ["How long are results kept?", "Finished jobs are deleted after 24 hours and each file is limited to 64 MB, both by default. You can change them on your server."],
 ];
 
@@ -184,7 +184,7 @@ export default async function Home() {
         </Section>
 
         <Section id="desktop">
-          <Heading eyebrow="Desktop app · in review, not released yet" title="A server or a worker, without a terminal">Choose to run a server or join a cluster. The desktop app runs WebAssembly tasks only, and its server keeps jobs in memory while the app is open.</Heading>
+          <Heading eyebrow="Desktop app" title="A server or a worker, without a terminal">Choose to run a server or join a cluster. The desktop app runs WebAssembly tasks only, and its server keeps jobs in memory while the app is open.</Heading>
           <div className="mt-10 grid grid-cols-1 items-start gap-8 xl:grid-cols-2">
             <Mock label="Desktop app first screen: run a server or join a cluster" caption="Illustration of the first screen.">
               <Window title="Synapse" clip><DesktopSetupMock /></Window>
