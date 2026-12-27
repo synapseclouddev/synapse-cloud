@@ -2,6 +2,7 @@ import { REPO } from "@/lib/docs";
 
 export const RELEASES = `${REPO}/releases`;
 export const RELEASE_LIST = "https://api.github.com/repos/synapseclouddev/synapse/releases?per_page=100";
+export const MOBILE_RELEASE_LIST = "https://api.github.com/repos/synapseclouddev/synapse-mobile/releases?per_page=30";
 export const REVALIDATE_SECONDS = 300;
 
 export const SYSTEMS = ["Windows", "macOS", "Linux", "Android", "Other files"] as const;
@@ -52,10 +53,14 @@ export function describe(name: string): { system: System; label: string } | null
   return null;
 }
 
-export function selectRelease(releases: ApiRelease[]): Release {
-  const published = releases
+function newestFirst(releases: ApiRelease[]) {
+  return releases
     .filter((release) => !release.draft && !release.prerelease)
     .sort((first, second) => second.published_at.localeCompare(first.published_at));
+}
+
+export function selectRelease(releases: ApiRelease[], mobile: ApiRelease[] = []): Release {
+  const published = newestFirst(releases);
 
   const latest = published.find((release) => release.assets.some((asset) => describe(asset.name)));
 
@@ -63,7 +68,7 @@ export function selectRelease(releases: ApiRelease[]): Release {
 
   const files = new Map<string, Download>();
 
-  for (const release of published) {
+  for (const release of newestFirst([...releases, ...mobile])) {
     const version = release.tag_name.slice(release.tag_name.lastIndexOf("/") + 1);
 
     for (const asset of release.assets) {
@@ -81,12 +86,18 @@ export function selectRelease(releases: ApiRelease[]): Release {
   return { version: latest.tag_name.slice(latest.tag_name.lastIndexOf("/") + 1), publishedAt: latest.published_at, files: [...files.values()] };
 }
 
-export async function fetchRelease(init?: RequestInit): Promise<Release> {
-  const response = await fetch(RELEASE_LIST, init);
+async function fetchList(url: string, init?: RequestInit): Promise<ApiRelease[]> {
+  const response = await fetch(url, init);
 
   if (!response.ok) throw new Error(`release request answered ${response.status}`);
 
-  return selectRelease((await response.json()) as ApiRelease[]);
+  return (await response.json()) as ApiRelease[];
+}
+
+export async function fetchRelease(init?: RequestInit): Promise<Release> {
+  const [releases, mobile] = await Promise.all([fetchList(RELEASE_LIST, init), fetchList(MOBILE_RELEASE_LIST, init).catch(() => [])]);
+
+  return selectRelease(releases, mobile);
 }
 
 export async function releaseAtBuild(): Promise<Release> {
