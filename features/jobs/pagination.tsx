@@ -25,7 +25,7 @@ export function Pagination({ page, size, shown, total, next, onFirst, onPrevious
     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-2.5 text-[13px]">
       <span className="text-secondary tabular-nums">
         {count(start)}–{count(end)}
-        {total !== null && ` of ${count(total)}`}
+        {total !== null && <span> of {count(total)}</span>}
       </span>
 
       <div className="flex items-center gap-1.5">

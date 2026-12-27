@@ -33,7 +33,7 @@ export function NodeStatusBadge({ node }: { node: Node }) {
   return (
     <Badge tone={tone} className="capitalize">
       <span aria-hidden className={cn("size-1.5 rounded-full", dot)} />
-      {state}
+      <span>{state}</span>
     </Badge>
   );
 }
