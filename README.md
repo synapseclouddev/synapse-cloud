@@ -45,6 +45,8 @@ Open http://localhost:3000/dashboard and choose **Create a cluster**. It takes a
 
 `SYNAPSE_API` defaults to `https://server.synapsecloud.dev`. It is also the address shown to agents, so it must be reachable from the machines. The browser calls `/v1/*` on this app, which forwards the request to `SYNAPSE_API` with the address of the visitor in `x-synapse-visitor`, so the server needs no CORS setup. See [Limits](https://github.com/synapseclouddev/synapse/blob/master/docs/deployment.md#limits) for when the server believes it.
 
+In the desktop app, **This machine** says when Docker is missing or stopped on Windows and Linux, and installs or starts it after you confirm. See [Desktop app](https://github.com/synapseclouddev/synapse/blob/master/docs/desktop.md#join-a-cluster).
+
 **Nodes > Limits** sets the processor cores, the memory and the hours that the tasks may use on a machine. The [documentation](https://github.com/synapseclouddev/synapse/blob/master/docs/scheduling-and-reliability.md#limits-of-a-node) says what is a hard limit on each system. This needs a server from version 0.13.0.
 
 `SYNAPSE_MCP` is the address of the [MCP server](https://github.com/synapseclouddev/synapse-mcp) whose people sign in at `/dashboard/connect`. It defaults to `https://mcp.synapsecloud.dev` with the public server, and to none with another one. The page shows who asks and which cluster it gets, and nothing is approved without a click. It needs a server from version 0.12.0.

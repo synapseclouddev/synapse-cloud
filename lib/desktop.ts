@@ -13,13 +13,20 @@ export interface Machine {
   agent: { joined: boolean; running: number; completed: number; failed: number; message: string } | null;
 }
 
+export interface Docker {
+  supported: boolean;
+  os: string;
+  state: "missing" | "stopped" | "running";
+  action: "install" | "start" | null;
+}
+
 declare global {
   interface Window {
     __SYNAPSE_DESKTOP__?: string;
   }
 }
 
-async function call(path: string, body?: object): Promise<Machine> {
+async function call<T = Machine>(path: string, body?: object): Promise<T> {
   const response = await fetch(`/desktop/${path}`, {
     method: body ? "POST" : "GET",
     headers: { "Content-Type": "application/json", "X-Synapse-Desktop": window.__SYNAPSE_DESKTOP__ ?? "" },
@@ -42,4 +49,6 @@ export const desktop = {
   signOut: () => call("sign-out", {}),
   join: (address: string, token: string) => call("join", { address, token }),
   leave: () => call("leave", {}),
+  docker: () => call<Docker>("docker"),
+  dockerAction: (action: NonNullable<Docker["action"]>) => call<Docker>("docker", { action }),
 };
