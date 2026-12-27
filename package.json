@@ -1,6 +1,6 @@
 {
   "name": "synapse-cloud",
-  "version": "0.10.0",
+  "version": "0.10.2",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000",
@@ -37,11 +37,13 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.25",
+    "jsdom": "^29.1.1",
     "typescript": "^5.8.0"
   },
   "overrides": {

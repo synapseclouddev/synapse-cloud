@@ -13,7 +13,7 @@ export function SiteFooter() {
           <Logo className="size-5 text-foreground" />
           <span className="text-lg font-semibold text-foreground">synapse</span>
           <span aria-hidden>·</span>
-          <span>Early spike</span>
+          <span>Early stage</span>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-9">
           <Link href="/docs" className={link}>Docs</Link>

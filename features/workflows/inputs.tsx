@@ -21,8 +21,7 @@ function ParameterField({ field, value, onChange }: FieldProps) {
   return (
     <label className="block min-w-0 text-sm">
       <span className="mb-1 block text-[13px] text-secondary">
-        {field.name}
-        {field.required && " (required)"}
+        {field.required ? `${field.name} (required)` : field.name}
       </span>
 
       {field.type === "choice" ? (

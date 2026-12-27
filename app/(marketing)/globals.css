@@ -123,7 +123,7 @@ input, select, textarea {
   animation: select-in 120ms ease-out;
 }
 
-.doc { max-width: 80ch; font-size: 15px; line-height: 1.7; color: var(--text-secondary); }
+.doc { max-width: 80ch; font-size: 15px; line-height: 1.7; color: var(--text-secondary); overflow-wrap: break-word; }
 .legal .doc { max-width: none; }
 .doc > :first-child { margin-top: 0; }
 .doc h1 { margin: 0 0 1rem; font-size: 32px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; color: var(--text-primary); }

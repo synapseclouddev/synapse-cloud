@@ -49,7 +49,7 @@ export function RunForm({ hidden, invalid, send, children }: { hidden: boolean; 
 
         <Button type="submit" loading={busy} disabled={invalid} className="w-full px-6 sm:w-auto">
           {!busy && <Play />}
-          {busy ? "Submitting..." : "Run"}
+          <span>{busy ? "Submitting..." : "Run"}</span>
         </Button>
       </footer>
     </form>
