@@ -62,6 +62,13 @@ test("the APK comes from the mobile releases and the heading keeps the version o
   assert.equal(selected.files.some((file) => file.name.endsWith(".aab")), false);
 });
 
+test("the Linux version of the Android app has its own label, after the standard one", () => {
+  const both = release("v0.14.0", "2026-12-30T09:00:00Z", ["Synapse-Android-Linux-source.tar.gz", "Synapse-Android-Linux.apk", "Synapse-Android.apk"]);
+  const android = selectRelease(releases, [both]).files.filter((file) => file.system === "Android");
+
+  assert.deepEqual(android.map((file) => `${file.name}: ${file.label}`), ["Synapse-Android.apk: APK", "Synapse-Android-Linux.apk: APK that also runs shell commands"]);
+});
+
 test("the last APK of synapse stays when the mobile releases cannot be read", async (context) => {
   context.mock.method(globalThis, "fetch", async (url: string) =>
     url === MOBILE_RELEASE_LIST ? new Response("", { status: 404 }) : Response.json(releases),

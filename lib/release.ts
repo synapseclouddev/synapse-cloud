@@ -21,6 +21,8 @@ export type ApiRelease = {
 
 export const NO_RELEASE: Release = { version: "", publishedAt: "", files: [] };
 
+const ANDROID_COMMANDS = "APK that also runs shell commands";
+
 const NAMES: Record<string, System> = { windows: "Windows", macos: "macOS", linux: "Linux" };
 
 function architecture(system: System, value: string) {
@@ -47,6 +49,8 @@ export function describe(name: string): { system: System; label: string } | null
   }
 
   if (/^Synapse-Setup(-[\d.]+)?\.exe$/.test(name)) return { system: "Windows", label: "Installer" };
+
+  if (name === "Synapse-Android-Linux.apk") return { system: "Android", label: ANDROID_COMMANDS };
 
   if (/^Synapse-Android.*\.apk$/.test(name)) return { system: "Android", label: "APK" };
 
@@ -83,7 +87,10 @@ export function selectRelease(releases: ApiRelease[], mobile: ApiRelease[] = [])
     }
   }
 
-  return { version: latest.tag_name.slice(latest.tag_name.lastIndexOf("/") + 1), publishedAt: latest.published_at, files: [...files.values()] };
+  const last = (file: Download) => Number(file.label === ANDROID_COMMANDS);
+  const ordered = [...files.values()].sort((first, second) => last(first) - last(second));
+
+  return { version: latest.tag_name.slice(latest.tag_name.lastIndexOf("/") + 1), publishedAt: latest.published_at, files: ordered };
 }
 
 async function fetchList(url: string, init?: RequestInit): Promise<ApiRelease[]> {
