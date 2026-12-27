@@ -195,7 +195,7 @@ function compare(operator: string, left: Json, right: Json) {
   return operator === "<" ? a < b : operator === ">" ? a > b : operator === "<=" ? a <= b : a >= b;
 }
 
-const flag = (test: string) => new Dynamic(`"$(if ${test}; then echo true; else echo false; fi)"`, test);
+export const flag = (test: string) => new Dynamic(`"$(if ${test}; then echo true; else echo false; fi)"`, test);
 
 function known(value: Value | Lookup, use: string): Json {
   if (value instanceof Lookup || value instanceof Dynamic) {

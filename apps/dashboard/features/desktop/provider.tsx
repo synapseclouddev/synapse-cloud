@@ -22,6 +22,7 @@ const Context = createContext<Control | null>(null);
 export function MachineProvider({ children }: { children: ReactNode }) {
   const [machine, setMachine] = useState<Machine | null>(null);
   const [problem, setProblem] = useState("");
+  const [failed, setFailed] = useState("");
   const turn = useRef(0);
   const signedIn = useRef(false);
 
@@ -29,6 +30,7 @@ export function MachineProvider({ children }: { children: ReactNode }) {
     turn.current += 1;
     token.set(next.token ?? "");
     signedIn.current = next.signed_in;
+    setFailed("");
     setMachine(next);
   }, []);
 
@@ -43,6 +45,7 @@ export function MachineProvider({ children }: { children: ReactNode }) {
       }
     } catch (failure) {
       setProblem((failure as Error).message);
+      setFailed((failure as Error).message);
     }
   }, [apply]);
 
@@ -64,7 +67,10 @@ export function MachineProvider({ children }: { children: ReactNode }) {
 
       (ended ? desktop.signOut() : desktop.leave())
         .then(apply)
-        .catch((failure: Error) => setProblem(failure.message));
+        .catch((failure: Error) => {
+          setProblem(failure.message);
+          setFailed(failure.message);
+        });
     },
     [apply],
   );
@@ -82,6 +88,15 @@ export function MachineProvider({ children }: { children: ReactNode }) {
     },
     [apply],
   );
+
+  if (!machine && failed) {
+    return (
+      <main role="alert" className="mx-auto w-full max-w-3xl px-4 py-8 text-sm">
+        <p className="text-status-bad">{failed}</p>
+        <p className="mt-2 text-secondary">Trying again…</p>
+      </main>
+    );
+  }
 
   if (!machine) {
     return <PageLoader label="Loading" />;

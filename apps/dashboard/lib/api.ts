@@ -58,17 +58,6 @@ export interface TaskDetail extends Task {
   nodes: { node: string; lacks: string[] }[];
 }
 
-export interface Job {
-  job_id: string;
-  total: number;
-  staging: number;
-  pending: number;
-  running: number;
-  done: number;
-  failed: number;
-  tasks: Task[];
-}
-
 export type JobStatus = "running" | "queued" | "done" | "failed";
 
 export interface JobSummary {
@@ -249,7 +238,6 @@ export const api = {
   cluster: () => json<ClusterInfo>("/v1/cluster"),
   nodes: () => json<Node[]>("/v1/nodes"),
   read: <T,>(path: string, signal: AbortSignal) => json<T>(path, { signal }),
-  job: (id: string) => json<Job>(`/v1/jobs/${encodeURIComponent(id)}`),
   drain: (key: string, drained: boolean) => request(`/v1/nodes/${encodeURIComponent(key)}/${drained ? "drain" : "resume"}`, { method: "POST" }),
   revoke: (key: string) => request(`/v1/nodes/${encodeURIComponent(key)}/revoke`, { method: "POST" }),
   putModule: (file: Blob) => json<{ sha: string }>("/v1/modules", { method: "PUT", body: file }),
@@ -269,7 +257,6 @@ export const api = {
   putInput: (task: number, name: string, file: Blob) =>
     request(`/v1/tasks/${task}/inputs/${encodeURIComponent(name)}`, { method: "PUT", body: file }),
   ready: (task: number) => request(`/v1/tasks/${task}/ready`, { method: "POST" }),
-  log: async (task: number) => (await output(task, "output.log")).text(),
   download: async (task: number, name: string) => {
     const url = URL.createObjectURL(await (await output(task, name)).blob());
     const link = document.createElement("a");
@@ -305,5 +292,3 @@ export const account = {
 
 export const online = (node: Node) => node.state === "online" || node.state === "busy";
 export const available = (node: Node) => online(node) && !node.drained;
-
-export const finished = (job: Job) => job.done + job.failed === job.total;

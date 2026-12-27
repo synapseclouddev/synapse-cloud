@@ -4,10 +4,8 @@ import { ArrowUp, ListChecks } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { EmptyState } from "@/components/ui/empty-state";
-import type { JobPage, JobSummary } from "@/lib/api";
+import type { JobSummary } from "@/lib/api";
 import { useCluster } from "@/lib/cluster";
-import { usePoll } from "@/lib/use-poll";
-
 import { count } from "./format";
 import { Pagination } from "./pagination";
 import { JobPanel } from "./panel";
@@ -15,8 +13,7 @@ import { JobsTable } from "./table";
 import { Tabs } from "./tabs";
 import { Toolbar } from "./toolbar";
 import { query, SIZES, useFilters } from "./use-filters";
-
-const INTERVAL = 2000;
+import { useJobPage } from "./use-job-page";
 
 const TABS = [
   { id: "", label: "All jobs" },
@@ -34,8 +31,6 @@ export function JobsView() {
   const [cursors, setCursors] = useState<string[]>([]);
   const [anchor, setAnchor] = useState<JobSummary | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const total = useRef<number | null>(null);
-  const skew = useRef(0);
 
   const size = SIZES.includes(Number(filters.size)) ? Number(filters.size) : 50;
   const ascending = filters.order === "asc";
@@ -61,22 +56,14 @@ export function JobsView() {
       params.set("to", String(anchor.created_ms));
     }
 
-
     if (!(filters.range === "custom" && filters.to)) {
       params.set("since", key(anchor));
     }
   }
 
-  const page = usePoll<JobPage>(`/v1/history?${params}`, INTERVAL);
-  const last = useRef<JobPage | null>(null);
-
-  if (page.data) {
-    last.current = page.data;
-    total.current = page.data.total;
-    skew.current = page.data.now - Date.now();
-  }
-
-  const shown = page.data ?? (anchor ? last.current : null);
+  const { page, seen } = useJobPage(`/v1/history?${params}`);
+  const shown = page.data ?? (anchor ? (seen?.page ?? null) : null);
+  const total = page.data?.total ?? seen?.page.total ?? null;
   const jobs = shown?.items ?? null;
   const filtered = !!(filters.status || filters.q || filters.node || filters.workflow || filters.min || filters.max) || filters.range !== "all";
   const newer = anchor ? (page.data?.newer ?? 0) : 0;
@@ -133,7 +120,7 @@ export function JobsView() {
         <div className="px-5 pt-4">
           <div className="mb-2 flex items-center gap-3">
             <h1 className="text-[26px] leading-8 font-semibold">Jobs</h1>
-            {total.current !== null && <span className="rounded-full bg-surface-hover px-2.5 py-0.5 text-sm text-secondary tabular-nums">{count(total.current)}</span>}
+            {total !== null && <span className="rounded-full bg-surface-hover px-2.5 py-0.5 text-sm text-secondary tabular-nums">{count(total)}</span>}
           </div>
 
           <Tabs label="Job status" value={filters.status} options={TABS} onChange={(status) => update({ status })} />
@@ -152,7 +139,7 @@ export function JobsView() {
         <div ref={scroller} onScroll={scrolled} className="min-h-0 flex-1 overflow-auto border-t border-border">
           <JobsTable
             jobs={jobs}
-            skew={skew.current}
+            skew={seen?.skew ?? 0}
             selected={filters.job}
             compact={!!filters.job}
             ascending={ascending}
@@ -172,7 +159,7 @@ export function JobsView() {
           page={cursors.length + 1}
           size={size}
           shown={jobs?.length ?? 0}
-          total={filtered ? null : total.current}
+          total={filtered ? null : total}
           next={!!page.data?.next_cursor}
           onFirst={restart}
           onPrevious={() => (cursors.length === 1 ? restart() : setCursors(cursors.slice(0, -1)))}

@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { account, api, token, Unauthorized, type Node } from "@/lib/api";
 import { DESKTOP } from "@/lib/desktop";
 import { SESSION_PREFIX } from "@/lib/token";
+import { poll } from "@/lib/use-poll";
 
 interface Cluster {
   ready: boolean;
@@ -93,11 +94,11 @@ export function ClusterProvider({ children, onLeave }: { children: ReactNode; on
       return;
     }
 
-    refresh();
+    return poll(async () => {
+      await refresh();
 
-    const timer = setInterval(refresh, 1000);
-
-    return () => clearInterval(timer);
+      return true;
+    }, 1000);
   }, [session, refresh]);
 
   return (

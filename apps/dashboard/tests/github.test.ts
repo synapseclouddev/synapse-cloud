@@ -341,7 +341,13 @@ test("sets up real tools", { skip: !process.env.SYNAPSE_NETWORK }, async () => {
 `),
     {
       read: async (repository, ref, path) => {
-        const response = await fetch(`https://raw.githubusercontent.com/${repository}/${ref}/${path}`);
+        const url = `https://raw.githubusercontent.com/${repository}/${ref}/${path}`;
+        let response = await fetch(url);
+
+        for (let attempt = 1; attempt < 5 && !response.ok && response.status !== 404; attempt += 1) {
+          await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+          response = await fetch(url);
+        }
 
         return response.ok ? response.text() : null;
       },
