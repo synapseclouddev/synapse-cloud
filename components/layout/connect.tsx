@@ -24,7 +24,7 @@ function Consent({ id, request, cluster, onLeave }: { id: string; request: Conne
 
       <p className="text-sm text-secondary">
         <strong className="text-foreground">{request.application}</strong> will be able to run commands on the machines of{" "}
-        <strong className="break-all text-foreground">{name}</strong> ({cluster.nodes} connected) without a sandbox, read results and remove machines.
+        <strong className="break-all text-foreground">{name}</strong> ({cluster.nodes} connected) without a sandbox, install tools, read results and remove machines.
       </p>
 
       <p className="text-sm text-secondary">
