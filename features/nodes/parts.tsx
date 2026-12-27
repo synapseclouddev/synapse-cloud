@@ -6,6 +6,7 @@ import type { Node } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 import { system } from "./format";
+import { summary } from "./limits";
 
 const STATES: Record<string, { tone: "success" | "info" | "warning" | "neutral"; dot: string }> = {
   online: { tone: "success", dot: "bg-status-ok" },
@@ -57,6 +58,7 @@ export function NodeIdentity({ node }: { node: Node }) {
 }
 
 export function NodeCapabilities({ node }: { node: Node }) {
+  const limits = node.limits && summary(node.limits, new Date().getTimezoneOffset());
   const capabilities = [...new Set([...(node.shell ? ["shell"] : []), ...node.labels])];
 
   return (
@@ -75,6 +77,12 @@ export function NodeCapabilities({ node }: { node: Node }) {
         </span>
       ))}
 
+      {limits && (
+        <span title="Set by the owner of the cluster" className="rounded-md border border-border bg-background px-2 py-0.5 text-xs text-secondary">
+          Limited to {limits}
+        </span>
+      )}
+
       {node.on_battery && <span className="rounded-md border border-border bg-background px-2 py-0.5 text-xs text-secondary">On battery</span>}
     </div>
   );
@@ -83,11 +91,18 @@ export function NodeCapabilities({ node }: { node: Node }) {
 export interface NodeHandlers {
   onRevoke: (node: Node) => void;
   onDrain: (node: Node) => void;
+  onLimit: (node: Node) => void;
 }
 
-export function NodeActions({ node, onRevoke, onDrain }: { node: Node } & NodeHandlers) {
+export function NodeActions({ node, onRevoke, onDrain, onLimit }: { node: Node } & NodeHandlers) {
   return (
     <div className="flex items-center gap-2">
+      {node.limits && (
+        <Button size="sm" variant="outline" className="h-7" title="Limit the processors, the memory and the hours" onClick={() => onLimit(node)}>
+          Limits
+        </Button>
+      )}
+
       <Button
         size="sm"
         variant="outline"
