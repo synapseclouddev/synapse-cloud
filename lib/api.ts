@@ -1,3 +1,4 @@
+import type { ConnectRequest } from "@/lib/connector";
 import { DESKTOP } from "@/lib/desktop";
 
 export interface Usage {
@@ -285,6 +286,13 @@ export const account = {
     return session.token;
   },
   signOut: (session: string) => post("/v1/sessions/end", {}, { Authorization: "Bearer " + session }),
+  /** Offers the application that holds the secret of this digest a session of its own, and returns the code for it. */
+  share: async (secret: string) => {
+    const offer = (await (await post("/v1/sessions/share", { secret_sha256: secret })).json()) as { code: string };
+
+    return offer.code;
+  },
+  connectRequest: (id: string) => json<ConnectRequest>(`/connector/${encodeURIComponent(id)}`, { headers: { Authorization: "" } }),
   change: (current: string, password: string) => post("/v1/password", { current, password }),
   forgot: (email: string) => post("/v1/password/forgot", { email }),
   reset: (recovery: string, password: string) => post("/v1/password/reset", { token: recovery, password }),
