@@ -219,7 +219,7 @@ export function ConfirmDialog({
             ) : (
               confirmIcon
             )}
-            {busy ? "Working…" : confirmLabel}
+            <span>{busy ? "Working…" : confirmLabel}</span>
           </Button>
         </>
       }

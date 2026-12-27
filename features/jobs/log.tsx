@@ -92,7 +92,7 @@ export function TaskLog({ job, id, task, expanded, onExpand, className }: Props)
             Load earlier lines
           </button>
         )}
-        {loading ? "Loading log…" : text || (running ? "(waiting for output)" : "(no output)")}
+        <span>{loading ? "Loading log…" : text || (running ? "(waiting for output)" : "(no output)")}</span>
       </pre>
 
       {files.length > 0 && (

@@ -18,7 +18,7 @@ function ClusterMetric({ icon: Icon, label, unit, className, children }: { icon:
       </dt>
 
       <dd className="text-[26px] leading-8 font-semibold tabular-nums">
-        {children}
+        <span>{children}</span>
         {unit && <span className="ml-1.5 text-sm font-medium text-secondary">{unit}</span>}
       </dd>
     </div>
@@ -36,7 +36,7 @@ export function ClusterOverview({ nodes }: { nodes: Node[] }) {
       </ClusterMetric>
       {used.cores ? (
         <ClusterMetric icon={Cpu} label="CPU in use" unit={`of ${used.cores} cores`}>
-          {used.cpu}%
+          {`${used.cpu}%`}
         </ClusterMetric>
       ) : (
         <ClusterMetric icon={Cpu} label="CPU cores" unit="no usage data">

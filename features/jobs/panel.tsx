@@ -123,8 +123,7 @@ export function JobPanel({ id, task, onTask, onClose }: Props) {
                 {selected && !listed && <option value={selected.task_id}>#{selected.task_id}</option>}
                 {tasks?.map((item) => (
                   <option key={item.task_id} value={item.task_id}>
-                    #{item.task_id} · {item.status}
-                    {item.agent ? ` · ${item.agent}` : ""}
+                    {`#${item.task_id} · ${item.status}${item.agent ? ` · ${item.agent}` : ""}`}
                   </option>
                 ))}
               </select>
