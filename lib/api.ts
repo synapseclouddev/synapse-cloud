@@ -15,6 +15,17 @@ export interface Sample {
   memory_used_mb: number;
 }
 
+export interface Hours {
+  from: number;
+  to: number;
+}
+
+export interface NodeLimits {
+  cpu_millis?: number;
+  memory_mb?: number;
+  hours?: Hours;
+}
+
 export interface Node {
   usage?: Usage;
   history?: Sample[];
@@ -33,6 +44,7 @@ export interface Node {
   taints?: string[];
   on_battery?: boolean;
   drained?: boolean;
+  limits?: NodeLimits;
   key: string;
 }
 
@@ -240,6 +252,12 @@ export const api = {
   nodes: () => json<Node[]>("/v1/nodes"),
   read: <T,>(path: string, signal: AbortSignal) => json<T>(path, { signal }),
   drain: (key: string, drained: boolean) => request(`/v1/nodes/${encodeURIComponent(key)}/${drained ? "drain" : "resume"}`, { method: "POST" }),
+  limit: (key: string, limits: NodeLimits) =>
+    request(`/v1/nodes/${encodeURIComponent(key)}/limits`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(limits),
+    }),
   revoke: (key: string) => request(`/v1/nodes/${encodeURIComponent(key)}/revoke`, { method: "POST" }),
   putModule: (file: Blob) => json<{ sha: string }>("/v1/modules", { method: "PUT", body: file }),
   createTask: (task: NewTask) =>
