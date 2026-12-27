@@ -2,9 +2,9 @@
 
 **Turn the computers you already own into a private compute cluster.** Synapse sends shell commands, containers, WebAssembly modules and workflows to your idle desktops, mini PCs and notebooks, and brings the results back.
 
-[Web app](https://app.synapsecloud.dev) · [Website and docs](https://synapseclouddev.github.io/synapse-cloud/) · [Open source core](https://github.com/synapseclouddev/synapse)
+[Website](https://app.synapsecloud.dev) · [Dashboard](https://app.synapsecloud.dev/dashboard) · [Docs](https://app.synapsecloud.dev/docs) · [Open source core](https://github.com/synapseclouddev/synapse)
 
-## What the web app does
+## What the dashboard does
 
 - Create a cluster with an email and a password
 - Add machines with one command and watch their CPU and memory
@@ -14,32 +14,60 @@
 
 ## This repository
 
-| Directory | Content |
+One Next.js app, served at https://app.synapsecloud.dev.
+
+| Path | Content |
 |---|---|
-| [`apps/dashboard`](apps/dashboard) | The web app, served at https://app.synapsecloud.dev |
-| [`apps/website`](apps/website) | The public product page, documentation, privacy policy and terms |
+| [`app/(marketing)`](<app/(marketing)>) | The public pages under `/`: product page, documentation, privacy policy and terms |
+| [`app/(dashboard)`](<app/(dashboard)>) | The dashboard, under `/dashboard` |
+| [`app/v1`](app/v1) | Forwards the calls of the browser to the server |
+| `components`, `features`, `lib` | Shared code |
+| `tests` | Tests |
+
+Each route group has its own root layout and styles. A page named `page.web.tsx` is only in the web build, and `page.desktop.tsx` is only in the desktop build.
 
 The server, the agent and the command line are in [synapseclouddev/synapse](https://github.com/synapseclouddev/synapse). The public server is `https://server.synapsecloud.dev`.
 
 ## Quick start
 
+Clone [synapseclouddev/synapse](https://github.com/synapseclouddev/synapse) next to this repository, or point `DOCS_DIR` at its `docs` directory. The documentation pages are built from its Markdown files, and `docs/index.json` there sets their order, titles and descriptions.
+
 ```sh
-cd apps/dashboard
 npm install
-npm run dev
+SYNAPSE_API=http://127.0.0.1:7878 npm run dev
 ```
 
-The app talks to the public server unless `SYNAPSE_API` names another one. A container image is published as `ghcr.io/synapseclouddev/synapse-cloud`.
+Open http://localhost:3000/dashboard and choose **Create a cluster**. It takes an email and a password, which sign you in later. The browser also generates an admin token for scripts and shows it once. **Account** changes the password, or gives an owner to a cluster that has none.
+
+**Forgot the password?** emails a link to `/reset`, which opens `/dashboard/reset`, when the server has [SMTP](https://github.com/synapseclouddev/synapse/blob/master/docs/deployment.md#password-recovery).
+
+**Nodes > Add a machine** shows the command that joins a computer to the cluster. It uses the join token, which cannot read results or send work.
+
+`SYNAPSE_API` defaults to `https://server.synapsecloud.dev`. It is also the address shown to agents, so it must be reachable from the machines. The browser calls `/v1/*` on this app, which forwards the request to `SYNAPSE_API` with the address of the visitor in `x-synapse-visitor`, so the server needs no CORS setup. See [Limits](https://github.com/synapseclouddev/synapse/blob/master/docs/deployment.md#limits) for when the server believes it.
+
+**Jobs > View log** shows the output of a task. While a shell or Docker task runs, it refreshes on its own and shows the last 64 KiB; this needs a server and agents with live logs.
+
+**Workflows** runs the YAML of Synapse, a GitHub Actions workflow or a declarative Jenkinsfile, translated in the browser by `features/workflows/translate`. [Workflows](https://github.com/synapseclouddev/synapse/blob/master/docs/workflows.md#github-actions-and-jenkins) lists what is supported. They run in the server: closing the page stops nothing. This needs a server newer than 0.6.0.
 
 ## Checks
 
 ```sh
-npm install
 npm run lint
 npm test
+npm run build
 ```
 
-Pull requests run checks only. The container image and the website are built from a release tag, when the platform starts their workflows.
+`SYNAPSE_NETWORK=1 npm test` also downloads Python, Node.js and an action and runs them. `SYNAPSE_SH` is the path of a BusyBox to use as the shell, as on Windows.
+
+## Builds
+
+Pull requests run checks only. The platform starts the image workflow on a release tag, which publishes `ghcr.io/synapseclouddev/synapse-cloud`. To build it here:
+
+```sh
+docker build --build-context docs=../synapse/docs -t synapse-cloud .
+```
+
+`npm run build:desktop` exports only the dashboard to `out`, for the [desktop app](https://github.com/synapseclouddev/synapse/blob/master/docs/desktop.md).
 
 ## License
 
