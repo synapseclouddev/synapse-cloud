@@ -241,7 +241,7 @@ export default async function Home() {
             <a href={ANDROID_RELEASES} target="_blank" rel="noopener noreferrer" className={button({ size: "xl" })}>Download the APKs</a>
             <Link href="/docs/android" className={button({ variant: "outline", size: "xl" })}>Android guide</Link>
           </div>
-          <ul className="-mx-[var(--page-gutter)] mt-10 flex snap-x snap-mandatory scroll-px-[var(--page-gutter)] gap-5 overflow-x-auto px-[var(--page-gutter)] pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 sm:overflow-visible sm:p-0 xl:grid-cols-4">
+          <ul tabIndex={0} aria-label="Screens of the Android apps" className="-mx-[var(--page-gutter)] mt-10 flex snap-x snap-mandatory scroll-px-[var(--page-gutter)] gap-5 overflow-x-auto px-[var(--page-gutter)] pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 sm:overflow-visible sm:p-0 xl:grid-cols-4 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-foreground">
             {phones.map(({ label, text, mock }) => (
               <li key={label} className="w-[268px] shrink-0 snap-start text-center sm:w-auto sm:min-w-0">
                 <Mock label={`${label} screen of the Synapse Android apps`} caption={text}>{mock}</Mock>

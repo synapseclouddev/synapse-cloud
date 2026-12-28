@@ -262,7 +262,7 @@ input, select, textarea {
 .term-line { animation: term-line 250ms ease-out backwards; }
 [data-paused] * { animation-play-state: paused !important; }
 
-[data-reveal] { transition: opacity 250ms ease-out, translate 250ms ease-out; }
+[data-reveal] { transition: opacity 200ms ease-out, translate 200ms ease-out; }
 [data-reveal="pending"] { opacity: 0; translate: 0 12px; }
 
 @media (prefers-reduced-motion: reduce) {

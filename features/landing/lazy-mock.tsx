@@ -17,14 +17,14 @@ const MOCKS = {
   jobs: { height: 660, Mock: dynamic(() => dashboard().then((module) => module.JobsMock)) },
   run: { height: 660, Mock: dynamic(() => dashboard().then((module) => module.RunMock)) },
   workflows: { height: 660, Mock: () => <Workflows {...samplePipeline()} /> },
-  "desktop-setup": { height: 480, Mock: dynamic(() => desktop().then((module) => module.DesktopSetupMock)) },
+  "desktop-setup": { height: 620, Mock: dynamic(() => desktop().then((module) => module.DesktopSetupMock)) },
   "desktop-server": { height: 480, Mock: dynamic(() => desktop().then((module) => module.DesktopServerMock)) },
   "desktop-worker": { height: 480, Mock: dynamic(() => desktop().then((module) => module.DesktopWorkerMock)) },
   "phone-activity": { height: 576, Mock: dynamic(() => android().then((module) => module.ActivityMock)) },
   "phone-connection": { height: 576, Mock: dynamic(() => android().then((module) => module.ConnectionMock)) },
   "phone-limits": { height: 576, Mock: dynamic(() => android().then((module) => module.LimitsMock)) },
   "phone-linux": { height: 576, Mock: dynamic(() => android().then((module) => module.LinuxMock)) },
-  consent: { height: 420, Mock: dynamic(() => import("@/features/mocks/connector").then((module) => module.ConsentMock)) },
+  consent: { height: 450, Mock: dynamic(() => import("@/features/mocks/connector").then((module) => module.ConsentMock)) },
 } satisfies Record<string, { height: number; Mock: ComponentType }>;
 
 export function LazyMock({ name }: { name: keyof typeof MOCKS }) {

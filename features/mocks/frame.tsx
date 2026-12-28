@@ -18,9 +18,9 @@ export function Mock({ label, caption, children, className }: { label: string; c
 export function Window({ title, children, className, clip }: { title: string; children: ReactNode; className?: string; clip?: boolean }) {
   return (
     <div className={cn("overflow-hidden rounded-[10px] border border-border-hover bg-background", className)}>
-      <div className="flex h-9 items-center gap-2 border-b border-border bg-surface px-3">
+      <div className="flex min-h-9 items-center gap-2 border-b border-border bg-surface px-3">
         {[0, 1, 2].map((dot) => <span key={dot} className="size-2.5 rounded-full bg-border-strong" />)}
-        <span className="min-w-0 flex-1 truncate pr-12 text-center text-xs text-secondary">{title}</span>
+        <span className="min-w-0 flex-1 py-1.5 pr-3 text-center text-xs break-words sm:pr-12 text-secondary">{title}</span>
       </div>
 
       {clip ? (
