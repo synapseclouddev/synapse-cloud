@@ -42,7 +42,7 @@ export function Tabs({ label, items }: { label: string; items: { id: string; lab
 
       {items.map((item) => (
         <div key={item.id} id={`${prefix}-${item.id}`} role="tabpanel" aria-labelledby={`${prefix}-${item.id}-tab`} hidden={item.id !== active}>
-          {item.panel}
+          {item.id === active && item.panel}
         </div>
       ))}
     </div>
