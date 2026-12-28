@@ -15,6 +15,8 @@ const policy = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+const markdownAsked = [{ type: "header" as const, key: "accept", value: ".*text/markdown.*" }];
+
 const shared: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -30,6 +32,17 @@ const web: NextConfig = {
       { source: "/:page(nodes|jobs|run|workflows|reset)", destination: "/dashboard/:page", permanent: true },
     ];
   },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/", has: markdownAsked, destination: "/md" },
+        { source: "/docs", has: markdownAsked, destination: "/md" },
+        { source: "/docs/:slug", has: markdownAsked, destination: "/md/docs/:slug" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       {
@@ -40,6 +53,7 @@ const web: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Link", value: '</llms.txt>; rel="describedby"; type="text/plain"' },
         ],
       },
     ];

@@ -13,7 +13,7 @@ import { JobsMock, LimitsMock, NodesMock, RunMock, ToolsMock, WorkflowsMock } fr
 import { DesktopServerMock, DesktopSetupMock, DesktopWorkerMock } from "@/features/mocks/desktop";
 import { Mock, Window } from "@/features/mocks/frame";
 import { samplePipeline } from "@/features/mocks/pipeline";
-import { REPO } from "@/lib/docs";
+import { REPO, SITE } from "@/lib/docs";
 import { releaseAtBuild } from "@/lib/release";
 import { cn } from "@/lib/utils";
 import { pageMetadata } from "@/lib/seo";
@@ -125,6 +125,26 @@ function Github() {
   );
 }
 
+const ORGANIZATION = { "@type": "Organization", "@id": `${SITE}/#organization`, name: "Synapse", url: SITE, sameAs: ["https://github.com/synapseclouddev"] };
+
+const STRUCTURED = {
+  "@context": "https://schema.org",
+  "@graph": [
+    ORGANIZATION,
+    {
+      "@type": "SoftwareApplication",
+      name: "Synapse",
+      url: SITE,
+      description: "Open source compute cluster for the computers you own.",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Linux, macOS, Windows, Android",
+      license: "https://www.apache.org/licenses/LICENSE-2.0",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      publisher: { "@id": ORGANIZATION["@id"] },
+    },
+  ],
+};
+
 export const revalidate = 300;
 
 export default async function Home() {
@@ -171,6 +191,7 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED) }} />
       <LandingHeader />
       <main>
         <section className="page pb-20 pt-14 md:pb-28 md:pt-20">
