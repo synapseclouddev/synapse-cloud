@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { Window } from "./frame";
 
 export const SESSIONS = [
@@ -110,13 +111,19 @@ ci                           0         0    36000      -     1800      4        
   },
 ];
 
+function tone(line: string) {
+  if (line.startsWith("$ ")) return "text-accent";
+
+  return line.startsWith("#") ? "text-secondary" : "text-foreground";
+}
+
 export function Shell({ title, text }: { title: string; text: string }) {
   return (
     <Window title={title}>
-      <pre tabIndex={0} aria-label={`Terminal: ${title}`} className="overflow-x-auto p-4 font-mono text-xs leading-6 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-foreground md:text-[13px]">
+      <pre tabIndex={0} aria-label={`Terminal: ${title}`} className="max-h-[380px] overflow-auto px-5 py-4 font-mono text-[13px] leading-6 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-foreground md:text-sm md:leading-6">
         <code className="block w-max">
           {text.split("\n").map((line, index) => (
-            <span key={index} className={line.startsWith("$ ") ? "block text-accent" : "block text-foreground"}>
+            <span key={index} className={cn("block", tone(line))}>
               {line || " "}
             </span>
           ))}

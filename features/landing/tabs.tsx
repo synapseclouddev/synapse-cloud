@@ -22,7 +22,7 @@ export function Tabs({ label, items }: { label: string; items: { id: string; lab
 
   return (
     <div className="min-w-0">
-      <div role="tablist" aria-label={label} onKeyDown={move} className="mb-5 flex flex-wrap gap-2">
+      <div role="tablist" aria-label={label} onKeyDown={move} className="mb-6 flex gap-2 overflow-x-auto [scrollbar-width:none]">
         {items.map((item) => (
           <button
             key={item.id}
@@ -33,7 +33,7 @@ export function Tabs({ label, items }: { label: string; items: { id: string; lab
             aria-controls={`${prefix}-${item.id}`}
             tabIndex={item.id === active ? 0 : -1}
             onClick={() => setActive(item.id)}
-            className={cn("min-h-11 rounded-md border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground", item.id === active ? "border-foreground text-foreground" : "border-border text-secondary hover:text-foreground")}
+            className={cn("h-10 shrink-0 rounded-md border px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-foreground", item.id === active ? "border-foreground text-foreground" : "border-border text-secondary hover:border-border-hover hover:text-foreground")}
           >
             {item.label}
           </button>
@@ -41,7 +41,7 @@ export function Tabs({ label, items }: { label: string; items: { id: string; lab
       </div>
 
       {items.map((item) => (
-        <div key={item.id} id={`${prefix}-${item.id}`} role="tabpanel" aria-labelledby={`${prefix}-${item.id}-tab`} hidden={item.id !== active}>
+        <div key={item.id} id={`${prefix}-${item.id}`} role="tabpanel" className="page-in" aria-labelledby={`${prefix}-${item.id}-tab`} hidden={item.id !== active}>
           {item.id === active && item.panel}
         </div>
       ))}
