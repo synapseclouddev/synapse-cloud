@@ -31,3 +31,14 @@ jobs:
           tar -xzf synapse-linux-x86_64.tar.gz
           echo "SYNAPSE_BIN=$PWD/synapse" >> "$GITHUB_ENV"
       - uses: actionplatform/ci-github/check@v1
+      - uses: actions/checkout@v7
+        with:
+          repository: synapseclouddev/synapse
+          path: _source
+          sparse-checkout: docs
+          persist-credentials: false
+      - name: Build
+        env:
+          DOCS_DIR: _source/docs
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run build
