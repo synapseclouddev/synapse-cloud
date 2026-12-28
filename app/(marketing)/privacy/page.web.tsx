@@ -99,6 +99,23 @@ export default function Privacy() {
         public server. The operator of a server can read what it holds, and commands, variables, modules, inputs, results and join tokens are not encrypted by Synapse while stored.
       </p>
 
+      <h2 id="errors">Error and performance reports</h2>
+      <p>
+        When this website, the web app or the server that serves them fails, a report is sent to Sentry. About one in ten page loads, navigations and requests also sends its
+        timing. A report has:
+      </p>
+      <ul>
+        <li>the type and first line of the error message, from which e-mail addresses, IP addresses, tokens and quoted text are removed;</li>
+        <li>the position in the code where it happened;</li>
+        <li>the path of the page or request without its query, fragment or identifiers, with its method, status and duration;</li>
+        <li>the time, random identifiers of the report, and the versions of the system that runs the web app and of the reporting library.</li>
+      </ul>
+      <p>
+        It does not have tokens, commands, task logs, request or response bodies, headers, cookies, e-mail addresses, your IP address or a recording of the screen. Sentry
+        receives the report from your browser, so it sees the address and browser name of that connection, and the reports ask it not to record the address. A web app that you
+        run yourself sends nothing.
+      </p>
+
       <h2 id="purposes">Why it is used and on what legal basis</h2>
       <ul>
         <li>To run your cluster: register machines, schedule work and return results. Basis: performance of a contract at your request (art. 7, V).</li>
@@ -156,6 +173,10 @@ export default function Privacy() {
           <strong>The assistant you connect</strong> receives, through <code>mcp.synapsecloud.dev</code>, what its tools read: details of your cluster and machines, your account
           email, logs and results. Its provider handles them under its own privacy policy. The connector opens a session of its own only after you allow it, keeps it in memory for
           7 days at most, and stores neither the work nor the results. It counts connection attempts by IP address, in memory, for about 15 minutes.
+        </li>
+        <li>
+          <strong>Sentry</strong> (Functional Software, Inc., United States) receives the error and performance reports described above, an international transfer (art. 33 of the
+          LGPD).
         </li>
         <li>Your own machines receive the commands, modules and files of the work they run.</li>
         <li>Authorities, when the law or a valid order requires it.</li>

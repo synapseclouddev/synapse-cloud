@@ -27,7 +27,7 @@ stages = ["web-production"]
 image = "ghcr.io/synapseclouddev/synapse-cloud"
 port = 3000
 health = "/dashboard/nodes"
-env = { SYNAPSE_API = "https://server.synapsecloud.dev" }
+env = { SYNAPSE_API = "https://server.synapsecloud.dev", SENTRY_DSN = "https://a701f5831e34f0d284fae67edb8084bb@o4512676958371840.ingest.us.sentry.io/4512676964925440" }
 
 [[deploy.targets]]
 name = "image"
