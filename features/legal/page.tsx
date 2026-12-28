@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/marketing/site-footer";
 import { LandingHeader } from "@/features/landing";
 import { REPO } from "@/lib/docs";
 
-export const UPDATED = "27 December 2026";
+export const UPDATED = "28 December 2026";
 export const CONTACT = "support@actionplatform.io";
 
 export function Email() {
