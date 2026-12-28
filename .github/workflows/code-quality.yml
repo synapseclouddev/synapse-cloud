@@ -16,8 +16,18 @@ jobs:
     timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: 1
-      SYNAPSE_NETWORK: 1
+      SYNAPSE_VERSION: 0.18.2
     steps:
       - uses: actions/checkout@v7
       - uses: actionplatform/ci-github/setup@v1
+      - name: Synapse for the tests with a real server
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/synapse"
+          cd "$RUNNER_TEMP/synapse"
+          gh release download "client/v$SYNAPSE_VERSION" -R synapseclouddev/synapse -p synapse-linux-x86_64.tar.gz -p SHA256SUMS
+          sha256sum -c --ignore-missing SHA256SUMS
+          tar -xzf synapse-linux-x86_64.tar.gz
+          echo "SYNAPSE_BIN=$PWD/synapse" >> "$GITHUB_ENV"
       - uses: actionplatform/ci-github/check@v1

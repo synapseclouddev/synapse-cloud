@@ -60,11 +60,10 @@ export function rewriteText() {
   }
 }
 
-export async function open(view: FunctionComponent, nodes: Node[], rewritten: boolean) {
+export async function mount(view: FunctionComponent, token: string, rewritten: boolean) {
   const { document } = window;
   const place = document.body.appendChild(document.createElement("div"));
   const failures: unknown[] = [];
-  const cluster = { nodes, refusal: "" };
   const settle = async (milliseconds = 20) => {
     await act(() => new Promise((resolve) => setTimeout(resolve, milliseconds)));
 
@@ -72,6 +71,40 @@ export async function open(view: FunctionComponent, nodes: Node[], rewritten: bo
       rewriteText();
     }
   };
+
+  window.localStorage.setItem("synapse-token", token);
+
+  const root = createRoot(place, { onUncaughtError: (failure) => failures.push(failure) });
+
+  await act(async () => root.render(createElement(ClusterProvider, null, createElement(view))));
+  await settle();
+
+  const buttons = (label: string, within: ParentNode) => [...within.querySelectorAll("button")].filter((button) => button.textContent === label);
+
+  return {
+    failures,
+    settle,
+    text: () => document.body.textContent ?? "",
+    dialog: () => document.querySelector("[role=dialog]"),
+    click: async (label: string, within: ParentNode | null = document, index = 0) => {
+      const button = within && buttons(label, within)[index];
+
+      if (!button) {
+        throw new Error(`no button ${label}`);
+      }
+
+      await act(async () => button.click());
+      await settle();
+    },
+    close: async () => {
+      await act(async () => root.unmount());
+      place.remove();
+    },
+  };
+}
+
+export async function open(view: FunctionComponent, nodes: Node[], rewritten: boolean) {
+  const cluster = { nodes, refusal: "" };
 
   globalThis.fetch = async (input, init) => {
     const path = String(input);
@@ -94,34 +127,5 @@ export async function open(view: FunctionComponent, nodes: Node[], rewritten: bo
     return new Response();
   };
 
-  window.localStorage.setItem("synapse-token", "syn_admin_test");
-
-  const root = createRoot(place, { onUncaughtError: (failure) => failures.push(failure) });
-
-  await act(async () => root.render(createElement(ClusterProvider, null, createElement(view))));
-  await settle();
-
-  const buttons = (label: string, within: ParentNode) => [...within.querySelectorAll("button")].filter((button) => button.textContent === label);
-
-  return {
-    cluster,
-    failures,
-    settle,
-    text: () => document.body.textContent ?? "",
-    dialog: () => document.querySelector("[role=dialog]"),
-    click: async (label: string, within: ParentNode | null = document, index = 0) => {
-      const button = within && buttons(label, within)[index];
-
-      if (!button) {
-        throw new Error(`no button ${label}`);
-      }
-
-      await act(async () => button.click());
-      await settle();
-    },
-    close: async () => {
-      await act(async () => root.unmount());
-      place.remove();
-    },
-  };
+  return { cluster, ...(await mount(view, "syn_admin_test", rewritten)) };
 }

@@ -65,7 +65,7 @@ npm test
 npm run build
 ```
 
-`SYNAPSE_NETWORK=1 npm test` also downloads Python, Node.js and an action and runs them. `SYNAPSE_SH` is the path of a BusyBox to use as the shell, as on Windows.
+`SYNAPSE_BIN=/path/to/synapse npm test` also starts that server with two agents and revokes a machine that runs a task. Without it those tests are skipped. Pull requests run them with a released `synapse`.
 
 ## Builds
 
