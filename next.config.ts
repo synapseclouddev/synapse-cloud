@@ -8,7 +8,7 @@ const policy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.github.com",
+  "connect-src 'self' https://api.github.com https://*.sentry.io",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'self'",
