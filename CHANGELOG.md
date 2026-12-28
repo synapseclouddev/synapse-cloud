@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.12.0 — 2026-12-28
+
+### Features
+- report errors and traces to Sentry (#64) (#65)
+
+### Tests
+- **nodes:** revoke a busy machine of a real server (#18) (#63)
+
 ## v0.11.1 — 2026-12-28
 
 ### Docs
