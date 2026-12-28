@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.11.0 — 2026-12-28
+
+### Features
+- **workflows:** translate pipelines with the server (#58)
+
+### Chores
+- **platform:** restore platform.toml (#46) (#56)
+
 ## v0.10.2 — 2026-12-27
 
 ### Bug Fixes
