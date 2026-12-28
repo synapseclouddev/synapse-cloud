@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { button } from "@/components/marketing/button";
 import { cn } from "@/lib/utils";
 import { fetchRelease, type Release, RELEASES, SYSTEMS } from "@/lib/release";
+import { SystemIcon } from "./system-icon";
 
 const CACHE_KEY = "synapse:downloads";
 
@@ -60,14 +61,19 @@ export function Downloads({ initial }: { initial: Release }) {
         Latest release {release.version && <span className="text-accent">{release.version}</span>}
       </p>
       {platforms.length > 0 ? (
-        <ul className="mt-6 grid gap-px overflow-hidden rounded-[10px] border border-border bg-border md:grid-cols-2">
+        <ul className="mt-4 grid gap-px overflow-hidden rounded-[10px] border border-border bg-border md:grid-cols-2">
           {platforms.map((platform) => (
             <li key={platform.system} className="bg-background p-6 md:last:odd:col-span-2 lg:p-8">
-              <h3 className="feature-title">{platform.system}</h3>
-              <div className="mt-5 flex flex-col gap-3">
+              <h3 className="feature-title flex items-center gap-3">
+                <SystemIcon system={platform.system} /> {platform.system}
+              </h3>
+              <div className="mt-5 flex flex-col gap-2">
                 {platform.files.map((file) => (
-                  <a key={file.name} href={file.url} className={cn(button({ variant: "outline", size: "xl" }), "h-auto min-h-14 py-3 whitespace-normal")}>
-                    <Download aria-hidden className="size-4 shrink-0" /> <span className="min-w-0 break-words">{file.label}{file.version !== release.version && ` (${file.version})`}</span><span className="sr-only"> for {platform.system}</span>
+                  <a key={file.name} href={file.url} className={cn(button({ variant: "outline" }), "h-auto min-h-11 justify-between gap-4 py-2 leading-5 whitespace-normal hover:[&_svg]:text-foreground")}>
+                    <span className="min-w-0 break-words">
+                      {file.label}{file.version !== release.version && ` (${file.version})`}<span className="sr-only"> for {platform.system}</span>
+                    </span>
+                    <Download aria-hidden className="size-4 shrink-0 text-secondary transition-colors" />
                   </a>
                 ))}
               </div>
