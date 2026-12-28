@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.14.0 — 2026-12-28
+
+### Performance
+- lighten the dashboard pages (#72) (#77)
+
 ## v0.13.0 — 2026-12-28
 
 ### Features
