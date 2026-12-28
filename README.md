@@ -2,7 +2,7 @@
 
 **Turn the computers you already own into a private compute cluster.** Synapse sends shell commands, containers, WebAssembly modules and workflows to your idle desktops, mini PCs and notebooks, and brings the results back.
 
-[Website](https://app.synapsecloud.dev) · [Dashboard](https://app.synapsecloud.dev/dashboard) · [Docs](https://app.synapsecloud.dev/docs) · [Open source core](https://github.com/synapseclouddev/synapse)
+[Website](https://app.synapsecloud.dev) · [Dashboard](https://app.synapsecloud.dev/dashboard) · [Docs](https://app.synapsecloud.dev/docs) · [Tutorials](https://app.synapsecloud.dev/docs/tutorials) · [Troubleshooting](https://app.synapsecloud.dev/docs/troubleshooting) · [Open source core](https://github.com/synapseclouddev/synapse)
 
 ## What the dashboard does
 
