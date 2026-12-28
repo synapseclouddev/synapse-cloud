@@ -1,6 +1,4 @@
-import type { StageState, WorkflowInfo } from "@/lib/api";
-
-import type { Entry } from "./translate";
+import type { NewStage, StageState, WorkflowInfo } from "@/lib/api";
 
 export interface Card {
   name: string;
@@ -29,13 +27,13 @@ export const splitSource = (source: string) => {
 
 export const joinSource = (repository: string, ref: string) => (ref ? `${repository}#${ref}` : repository);
 
-export const drafted = (stages: Entry[]): Card[] =>
-  stages.map(([name, stage]) => ({
-    name,
-    title: stage.label ?? name,
+export const drafted = (stages: NewStage[]): Card[] =>
+  stages.map((stage) => ({
+    name: stage.name,
+    title: stage.label ?? stage.name,
     text: stage.summary ?? `$ ${stage.command}`,
     needs: stage.needs,
-    details: [stage.image, ...stage.runsOn].filter(Boolean),
+    details: [stage.image ?? "", ...stage.runs_on].filter(Boolean),
     shards: stage.shards,
     finished: 0,
     state: "waiting",

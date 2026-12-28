@@ -128,7 +128,8 @@ function Github() {
 export const revalidate = 300;
 
 export default async function Home() {
-  const [release, pipeline] = await Promise.all([releaseAtBuild(), samplePipeline()]);
+  const release = await releaseAtBuild();
+  const pipeline = samplePipeline();
 
   const dashboard = [
     { id: "nodes", label: "Nodes", mock: <NodesMock /> },

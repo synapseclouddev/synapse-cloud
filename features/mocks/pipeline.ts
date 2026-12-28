@@ -1,16 +1,40 @@
 import { drafted } from "@/features/workflows/card";
-import { inspect } from "@/features/workflows/validate";
+import type { NewStage, TranslationNote } from "@/lib/api";
 
-import { PIPELINE, progress } from "./data";
+import { progress } from "./data";
 
-export async function samplePipeline() {
-  const { plan, problem } = await inspect(PIPELINE, { repository: "you/web", ref: "main", inputs: {}, read: async () => null });
+const stage = (name: string, label: string, summary: string, extra: Partial<NewStage> = {}): NewStage => ({
+  name,
+  label,
+  summary,
+  needs: [],
+  when: "success",
+  optional: false,
+  groups: [],
+  reports: false,
+  shards: 1,
+  command: "",
+  runs_on: [],
+  env: {},
+  memory_mb: 0,
+  timeout_secs: 21600,
+  ...extra,
+});
 
-  if (problem) {
-    throw new Error(`the sample pipeline is not valid: ${problem.message}`);
-  }
+const STAGES = [
+  stage("lint", "lint", "2 steps"),
+  stage("test-22", "test (22)", "3 steps"),
+  stage("test-24", "test (24)", "3 steps"),
+  stage("build", "build", "2 steps", { needs: ["lint", "test-22", "test-24"], image: "node:24", runs_on: ["docker"] }),
+];
 
-  return { stages: progress(drafted(plan.stages)), notes: plan.notes, sources: plan.sources };
-}
+const NOTES: TranslationNote[] = [
+  { level: "change", message: "\"ubuntu-latest\" is any node that runs commands. The tools preinstalled on GitHub are not there: a step uses what the node has" },
+  { level: "change", message: "When one job of a matrix fails, the others keep running" },
+];
 
-export type SamplePipeline = Awaited<ReturnType<typeof samplePipeline>>;
+const SOURCES = ["Node.js, from nodejs.org", "the container image node:24"];
+
+export const samplePipeline = () => ({ stages: progress(drafted(STAGES)), notes: NOTES, sources: SOURCES });
+
+export type SamplePipeline = ReturnType<typeof samplePipeline>;

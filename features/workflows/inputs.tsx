@@ -1,6 +1,6 @@
 import { Input } from "@/components/ui/input";
 
-import type { Parameter } from "./translate";
+import type { Parameter } from "@/lib/api";
 
 interface FieldProps {
   field: Parameter;
