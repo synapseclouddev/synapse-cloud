@@ -92,21 +92,25 @@ function Heading({ eyebrow, title, accent, children }: { eyebrow: string; title:
   return (
     <Reveal>
       <p className={cn("eyebrow", accent && "text-accent")}>{eyebrow}</p>
-      <h2 className="section-title mt-5">{title}</h2>
+      <h2 className="section-title mt-3">{title}</h2>
       {children && <p className="mt-4 max-w-[62ch] text-lg text-secondary">{children}</p>}
     </Reveal>
   );
 }
 
 function Section({ id, children }: { id?: string; children: ReactNode }) {
-  return <section id={id} className="page section scroll-mt-[72px] border-t border-border">{children}</section>;
+  return (
+    <section id={id} className="page">
+      <div className="section border-t border-border">{children}</div>
+    </section>
+  );
 }
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <li className="rounded-[10px] border border-border bg-surface p-6">
-      <h3 className="text-lg font-semibold">{title}</h3>
-      <p className="mt-2 text-base leading-7 text-secondary">{children}</p>
+    <li className="row-span-2 grid grid-rows-subgrid gap-2 rounded-[10px] border border-border bg-surface p-6">
+      <h3 className="text-lg leading-6 font-semibold">{title}</h3>
+      <p className="text-base leading-7 text-secondary">{children}</p>
     </li>
   );
 }
@@ -170,7 +174,7 @@ export default async function Home() {
     id,
     label,
     panel: (
-      <Mock label={`Desktop app of Synapse: ${label}`} caption={SAMPLE}>
+      <Mock label={`Desktop app of Synapse: ${label}`} caption={SAMPLE} className="mx-auto max-w-[1120px]">
         <Window title="Synapse" clip>{mock}</Window>
       </Mock>
     ),
@@ -188,103 +192,106 @@ export default async function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED) }} />
       <LandingHeader />
       <main>
-        <section className="page pb-20 pt-14 md:pb-28 md:pt-20">
-          <div className="grid items-center gap-12 lg:grid-cols-[52fr_48fr] lg:gap-8">
+        <section className="page pt-10 pb-[var(--section-space)] lg:pt-14">
+          <div className="grid items-center gap-10 lg:grid-cols-[54fr_46fr] lg:gap-8 xl:gap-12">
             <div>
               <p className="eyebrow">Open source · self-hosted · early stage</p>
-              <h1 className="hero-title mt-6">Your idle computers are a private compute cluster.</h1>
-              <p className="mt-7 max-w-[50ch] text-lg text-secondary">Run tests, builds and batch jobs on the machines you already own, from a terminal, a browser or your assistant. No Kubernetes.</p>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <h1 className="hero-title mt-5">
+                <span className="lg:block">Your idle computers</span> <span className="lg:block">are a private</span> <span className="lg:block">compute cluster.</span>
+              </h1>
+              <p className="mt-6 max-w-[50ch] text-lg leading-7 text-foreground/80">Run tests, builds and batch jobs on the machines you already own, from a terminal, a browser or your assistant. No Kubernetes.</p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a href="#quickstart" className={button({ size: "xl" })}>Get started <ArrowRight aria-hidden className="arrow size-4" /></a>
                 <Github />
               </div>
             </div>
-            <Motion className="mx-auto w-full max-w-[640px] lg:max-w-none">
+            <Motion className="mx-auto w-full max-w-[560px] lg:max-w-none">
               <Cluster />
             </Motion>
           </div>
-          <div className="mt-14 lg:mt-16">
+          <div className="mt-10 lg:mt-12">
             <Shell title="A workflow on two machines" text={SESSIONS[2].text} />
           </div>
         </section>
 
         <Section>
           <Heading eyebrow="What it saves" title="Use what is already on your desk" />
-          <ul className="mt-12 grid gap-4 md:grid-cols-3">
+          <ul className="mt-8 grid gap-4 md:grid-cols-3">
             {SAVINGS.map((item) => <Card key={item.title} title={item.title}>{item.text}</Card>)}
           </ul>
         </Section>
 
         <Section id="product">
           <Heading eyebrow="Web dashboard" title="See the whole cluster in one screen" accent>Machines with their limits and tools, jobs with live logs, a form to run work and a workflow editor. Use it here, or host it and point it at your own server.</Heading>
-          <div className="mt-10">
+          <div className="mt-8">
             <Tabs label="Dashboard pages" items={dashboard} />
           </div>
         </Section>
 
         <Section id="desktop">
           <Heading eyebrow="Desktop app" title="A server or a worker, without a terminal">Run a server or join a cluster while the app is open. It runs shell, Docker and WebAssembly tasks, tells you when Docker is not ready, and brings the whole dashboard with it.</Heading>
-          <div className="mt-10">
+          <div className="mt-8">
             <Tabs label="Desktop app screens" items={desktop} />
           </div>
         </Section>
 
         <Section id="android">
           <Heading eyebrow="Android apps" title="Put a spare phone to work">The phone works in the background, under rules its owner sets: charging, Wi-Fi, screen off, battery level, temperature and hours.</Heading>
-          <div className="mt-6 grid gap-4 text-secondary md:grid-cols-2 md:gap-10">
-            <p>Synapse runs WebAssembly tasks that cannot reach the network or your files. Add Synapse Linux, a separate app, and the phone runs shell commands in Debian too, without giving them its key.</p>
-            <p>Both APKs are published. They were tested on an emulator, not yet on physical phones. Install both from the same release. For now, an update means uninstalling the old version first.</p>
-          </div>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a href={ANDROID_RELEASES} target="_blank" rel="noopener noreferrer" className={button({ size: "xl" })}>Download the APKs</a>
             <Link href="/docs/android" className={button({ variant: "outline", size: "xl" })}>Android guide</Link>
           </div>
-          <ul className="mt-12 grid gap-x-4 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
+          <ul className="-mx-[var(--page-gutter)] mt-10 flex snap-x snap-mandatory scroll-px-[var(--page-gutter)] gap-5 overflow-x-auto px-[var(--page-gutter)] pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 sm:overflow-visible sm:p-0 xl:grid-cols-4">
             {phones.map(({ label, text, mock }) => (
-              <li key={label} className="min-w-0 text-center">
+              <li key={label} className="w-[268px] shrink-0 snap-start text-center sm:w-auto sm:min-w-0">
                 <Mock label={`${label} screen of the Synapse Android apps`} caption={text}>{mock}</Mock>
               </li>
             ))}
           </ul>
+          <div className="mt-10 grid gap-x-10 gap-y-4 border-t border-border pt-8 leading-7 text-secondary md:grid-cols-2 lg:grid-cols-[1fr_1.5fr_1.5fr]">
+            <h3 className="feature-title text-foreground md:col-span-2 lg:col-span-1">Technical notes</h3>
+            <p>Synapse runs WebAssembly tasks that cannot reach the network or your files. Add Synapse Linux, a separate app, and the phone runs shell commands in Debian too, without giving them its key.</p>
+            <p>Both APKs are published. They were tested on an emulator, not yet on physical phones. Install both from the same release. For now, an update means uninstalling the old version first.</p>
+          </div>
         </Section>
 
         <Section id="mcp">
-          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 lg:grid-cols-2">
             <div className="min-w-0">
               <Heading eyebrow="MCP server" title="Work from your assistant" accent>Say &quot;run the tests of this project on my Linux machine&quot;. The assistant finds the machine, sends the work and reads the logs and results.</Heading>
               <dl className="mt-8 divide-y divide-border border-y border-border">
                 {TOOL_GROUPS.map(([object, actions]) => (
-                  <div key={object} className="flex gap-4 py-3">
-                    <dt className="w-24 shrink-0 font-mono text-sm leading-6 text-accent">{object}</dt>
-                    <dd className="min-w-0 text-[15px] leading-6 text-secondary">{actions}</dd>
+                  <div key={object} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 py-3">
+                    <dt className="font-mono text-sm leading-6 text-accent">{object}</dt>
+                    <dd className="text-[15px] leading-6 text-secondary">{actions}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-4 text-sm text-muted-foreground">Each tool is an object and an action, such as jobs_run or nodes_list.</p>
+              <p className="mt-4 text-sm text-secondary">Each tool is an object and an action, such as jobs_run or nodes_list.</p>
             </div>
-            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-              <Mock label="Sign-in page that connects an assistant to a cluster" caption={SAMPLE}>
-                <Window title="Connect · synapse"><LazyMock name="consent" /></Window>
-              </Mock>
-              <Shell title="On your computer, with uv" text={"$ uvx synapsecloud-mcp login"} />
-              <Shell title="Configuration of the client" text={MCP_CONFIG} />
-            </div>
+            <Mock label="Sign-in page that connects an assistant to a cluster" caption={SAMPLE}>
+              <Window title="Connect · synapse"><LazyMock name="consent" /></Window>
+            </Mock>
+          </div>
+          <div className="mt-8 grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
+            <Shell title="On your computer, with uv" text={"$ uvx synapsecloud-mcp login"} />
+            <Shell title="Configuration of the client" text={MCP_CONFIG} />
           </div>
           <p className="mt-8 max-w-[80ch] text-secondary">The hosted connector, <span className="break-all font-mono text-[15px]">https://mcp.synapsecloud.dev/mcp</span>, needs no install: you sign in with the account of your cluster. It accepts only the applications on its list. The others run the package on your computer.</p>
           <p className="mt-3 max-w-[80ch] text-secondary">Commands run on your machines without a sandbox. Keep the approval of tool calls on.</p>
-          <a href={MCP_REPO} target="_blank" rel="noopener noreferrer" className={cn(button({ variant: "outline", size: "xl" }), "mt-8")}>MCP server guide</a>
+          <a href={MCP_REPO} target="_blank" rel="noopener noreferrer" className={cn(button({ variant: "outline", size: "xl" }), "mt-6")}>MCP server guide</a>
         </Section>
 
         <Section id="cli">
           <Heading eyebrow="Command line" title="Real output, two agents" accent>Captured from the CLI with a server and two agents on one test computer, so both nodes show the same hardware. Times depend on your machines.</Heading>
-          <div className="mt-10">
+          <div className="mt-8">
             <Tabs label="Command line examples" items={SESSIONS.map((session) => ({ id: session.id, label: session.label, panel: <Shell title={session.label} text={session.text} /> }))} />
           </div>
         </Section>
 
         <Section id="how">
           <Heading eyebrow="How it works" title="Three steps from idle to useful">Every agent connects to your server and asks for work. The server never connects to an agent.</Heading>
-          <Reveal className="mt-14">
+          <Reveal className="mt-8">
             <Motion>
               <ol className="relative grid overflow-hidden rounded-[10px] border border-border md:grid-cols-3">
                 <li aria-hidden className="pointer-events-none absolute left-[16.66%] right-[16.66%] top-[92px] hidden h-0 border-t-2 border-dashed border-accent/50 md:block lg:top-[124px]">
@@ -294,10 +301,10 @@ export default async function Home() {
                   <li key={step.n} className={cn("relative", i > 0 && "border-t border-border md:border-l md:border-t-0")}>
                     {i > 0 && <span aria-hidden className="absolute -top-5 left-1/2 h-10 border-l-2 border-dashed border-accent/50 md:hidden" />}
                     <div className="step-grid relative flex h-[200px] items-center justify-center px-4 lg:h-[260px]">{step.art}</div>
-                    <div className="px-6 pb-8 lg:px-9">
-                      <p className="font-mono text-xl text-accent">{step.n}</p>
-                      <h3 className="feature-title mt-3">{step.title}</h3>
-                      <p className="mt-3 text-base leading-7 text-secondary">{step.text}</p>
+                    <div className="px-6 pb-8 lg:px-8">
+                      <p className="font-mono text-sm text-accent">{step.n}</p>
+                      <h3 className="feature-title mt-2">{step.title}</h3>
+                      <p className="mt-3 max-w-[40ch] text-base leading-7 text-secondary">{step.text}</p>
                     </div>
                   </li>
                 ))}
@@ -308,23 +315,23 @@ export default async function Home() {
 
         <Section id="features">
           <Heading eyebrow="Features" title="Everything it does today" accent />
-          <Reveal className="mt-12">
+          <Reveal className="mt-8">
             <Motion>
-              <ul className="grid md:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
                 {FEATURES.map((feature) => (
-                  <li key={feature.title} className="border-border py-9 max-md:[&:not(:first-child)]:border-t md:px-9 md:max-lg:even:border-l md:max-lg:[&:nth-child(n+3)]:border-t lg:[&:not(:nth-child(3n+1))]:border-l lg:[&:nth-child(n+4)]:border-t">
+                  <li key={feature.title}>
                     {feature.art}
                     <h3 className="feature-title mt-4">{feature.title}</h3>
-                    <p className="mt-3 max-w-[36ch] text-base leading-7 text-secondary">{feature.text}</p>
+                    <p className="mt-2 max-w-[42ch] text-base leading-7 text-secondary">{feature.text}</p>
                   </li>
                 ))}
               </ul>
             </Motion>
           </Reveal>
           {FEATURE_GROUPS.map((group) => (
-            <div key={group.title} className="mt-10 border-t border-border pt-10">
+            <div key={group.title} className="mt-10 grid gap-x-10 gap-y-6 border-t border-border pt-8 lg:grid-cols-[1fr_3fr]">
               <h3 className="feature-title">{group.title}</h3>
-              <ul className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
                 {group.items.map(([title, text]) => (
                   <li key={title} className="flex gap-3">
                     <Check aria-hidden className="mt-1 size-4 shrink-0 text-accent" />
@@ -341,21 +348,21 @@ export default async function Home() {
 
         <Section id="uses">
           <Heading eyebrow="Use cases" title="Work that splits well" />
-          <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {USES.map((item) => <Card key={item.title} title={item.title}>{item.text}</Card>)}
           </ul>
         </Section>
 
         <Section id="quickstart">
-          <div className="grid items-start gap-12 lg:grid-cols-[56fr_44fr] lg:gap-8">
+          <div className="grid items-start grid-cols-1 gap-10 lg:grid-cols-[56fr_44fr]">
             <div className="min-w-0">
               <Heading eyebrow="Quick start" title="Your first job in four commands" accent />
-              <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4">
-                {QUICKSTART.map((step) => <Shell key={step.title} title={step.title} text={step.text} />)}
-              </div>
+              <ol className="mt-8 grid grid-cols-1 gap-4">
+                {QUICKSTART.map((step) => <li key={step.title} className="min-w-0"><Shell title={step.title} text={step.text} /></li>)}
+              </ol>
               <Link href="/docs/getting-started" className={cn(button({ size: "xl" }), "mt-8")}>Read the guide <ArrowRight aria-hidden className="arrow size-4" /></Link>
             </div>
-            <Motion className="mx-auto w-full max-w-[720px] lg:sticky lg:top-28 lg:max-w-none">
+            <Motion className="mx-auto w-full max-w-[720px] lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:max-w-none">
               <DistributedJob />
             </Motion>
           </div>
@@ -363,36 +370,38 @@ export default async function Home() {
 
         <Section id="download">
           <Heading eyebrow="Download" title="One binary for every machine">Files come from the latest release; one marked with another version comes from the last release that had it. The newest features may need a build from the repository.</Heading>
-          <div className="mt-10">
+          <div className="mt-8">
             <Downloads initial={release} />
           </div>
         </Section>
 
         <Section id="limits">
           <Heading eyebrow="Before you rely on it" title="Current limits">Read the security model before you run anything sensitive.</Heading>
-          <ul className="mt-10 grid gap-3 md:grid-cols-2">
+          <ul className="mt-8 grid gap-3 md:grid-cols-2">
             {LIMITS.map((limit) => <li key={limit} className="rounded-md border border-border px-4 py-3 text-secondary">{limit}</li>)}
           </ul>
           <Link href="/docs/security" className={cn(button({ variant: "outline", size: "xl" }), "mt-8")}>Security model</Link>
         </Section>
 
         <Section id="faq">
-          <Heading eyebrow="FAQ" title="Questions before you start" />
-          <div className="mt-10 max-w-[80ch]">
-            {FAQ.map(([question, answer]) => (
-              <details key={question} className="border-b border-border">
-                <summary className="min-h-11 cursor-pointer py-4 text-lg font-medium focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground">{question}</summary>
-                <p className="pb-5 leading-7 text-secondary">{answer}</p>
-              </details>
-            ))}
+          <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[1fr_2fr]">
+            <Heading eyebrow="FAQ" title="Questions before you start" />
+            <div className="min-w-0 border-t border-border">
+              {FAQ.map(([question, answer]) => (
+                <details key={question} className="border-b border-border">
+                  <summary className="min-h-11 cursor-pointer py-4 text-lg font-medium transition-colors hover:text-accent-soft focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground">{question}</summary>
+                  <p className="max-w-[80ch] pb-5 leading-7 text-secondary">{answer}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </Section>
 
         <Section>
           <Reveal className="text-center">
             <h2 className="cta-title">Give your idle machines something to do.</h2>
-            <p className="mx-auto mt-6 max-w-[56ch] text-lg text-secondary">Get the code, report what breaks, and star the project if it helps you.</p>
-            <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+            <p className="mx-auto mt-4 max-w-[56ch] text-lg text-secondary">Get the code, report what breaks, and star the project if it helps you.</p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Github />
               <Link href="/docs" className={button({ size: "xl" })}>Documentation <ArrowRight aria-hidden className="arrow size-4" /></Link>
             </div>
