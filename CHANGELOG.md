@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.15.1 — 2026-12-28
+
+### Bug Fixes
+- **landing:** show whole terminal titles and reserve the real height of the mocks (#84) (#85)
+
 ## v0.15.0 — 2026-12-28
 
 ### Style
