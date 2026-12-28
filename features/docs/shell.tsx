@@ -67,8 +67,8 @@ export function DocsShell({ index, slug, source }: { index: DocIndex; slug: stri
   return (
     <div className="min-h-screen">
       <LandingHeader />
-      <div className="mx-auto flex w-full max-w-[1400px] gap-10 px-5 md:px-8">
-        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-56 shrink-0 overflow-y-auto border-r border-border py-8 pr-5 lg:block">
+      <div className="mx-auto flex w-full max-w-[var(--page-max)] gap-10 px-[var(--page-gutter)]">
+        <aside className="sticky top-[var(--header-height)] hidden h-[calc(100vh-var(--header-height))] w-56 shrink-0 overflow-y-auto border-r border-border py-8 pr-5 lg:block">
           <Sidebar index={index} slug={slug} />
         </aside>
 
