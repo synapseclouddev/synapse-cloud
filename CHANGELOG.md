@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.11.1 — 2026-12-28
+
+### Docs
+- link the tutorials and troubleshooting in the README (#60) (#61)
+
 ## v0.11.0 — 2026-12-28
 
 ### Features
