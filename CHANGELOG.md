@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.14.1 — 2026-12-28
+
+### Performance
+- mount the home page mocks only near the viewport (#79)
+
 ## v0.14.0 — 2026-12-28
 
 ### Performance
