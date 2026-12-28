@@ -5,14 +5,9 @@ import { DashboardWindow, Processor, Retries, Sandbox, WasmCube } from "@/compon
 import { AgentsRouter, Cluster, DistributedJob, StepFiles, StepMachines, StepServer } from "@/components/illustrations/scenes";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { button } from "@/components/marketing/button";
-import { Downloads, FEATURE_GROUPS, LandingHeader, Motion, Reveal, Tabs, TOOL_GROUPS } from "@/features/landing";
-import { ActivityMock, ConnectionMock, LimitsMock as PhoneLimitsMock, LinuxMock } from "@/features/mocks/android";
+import { Downloads, FEATURE_GROUPS, LandingHeader, LazyMock, Motion, Reveal, Tabs, TOOL_GROUPS } from "@/features/landing";
 import { SESSIONS, Shell } from "@/features/mocks/cli";
-import { ConsentMock } from "@/features/mocks/connector";
-import { JobsMock, LimitsMock, NodesMock, RunMock, ToolsMock, WorkflowsMock } from "@/features/mocks/dashboard";
-import { DesktopServerMock, DesktopSetupMock, DesktopWorkerMock } from "@/features/mocks/desktop";
 import { Mock, Window } from "@/features/mocks/frame";
-import { samplePipeline } from "@/features/mocks/pipeline";
 import { REPO, SITE } from "@/lib/docs";
 import { releaseAtBuild } from "@/lib/release";
 import { cn } from "@/lib/utils";
@@ -149,15 +144,14 @@ export const revalidate = 300;
 
 export default async function Home() {
   const release = await releaseAtBuild();
-  const pipeline = samplePipeline();
 
   const dashboard = [
-    { id: "nodes", label: "Nodes", mock: <NodesMock /> },
-    { id: "limits", label: "Limits", mock: <LimitsMock /> },
-    { id: "tools", label: "Tools", mock: <ToolsMock /> },
-    { id: "jobs", label: "Jobs", mock: <JobsMock /> },
-    { id: "run", label: "Run", mock: <RunMock /> },
-    { id: "workflows", label: "Workflows", mock: <WorkflowsMock {...pipeline} /> },
+    { id: "nodes", label: "Nodes", mock: <LazyMock name="nodes" /> },
+    { id: "limits", label: "Limits", mock: <LazyMock name="limits" /> },
+    { id: "tools", label: "Tools", mock: <LazyMock name="tools" /> },
+    { id: "jobs", label: "Jobs", mock: <LazyMock name="jobs" /> },
+    { id: "run", label: "Run", mock: <LazyMock name="run" /> },
+    { id: "workflows", label: "Workflows", mock: <LazyMock name="workflows" /> },
   ].map(({ id, label, mock }) => ({
     id,
     label,
@@ -169,9 +163,9 @@ export default async function Home() {
   }));
 
   const desktop = [
-    { id: "start", label: "First screen", mock: <DesktopSetupMock /> },
-    { id: "server", label: "Run a server", mock: <DesktopServerMock /> },
-    { id: "worker", label: "Join a cluster", mock: <DesktopWorkerMock /> },
+    { id: "start", label: "First screen", mock: <LazyMock name="desktop-setup" /> },
+    { id: "server", label: "Run a server", mock: <LazyMock name="desktop-server" /> },
+    { id: "worker", label: "Join a cluster", mock: <LazyMock name="desktop-worker" /> },
   ].map(({ id, label, mock }) => ({
     id,
     label,
@@ -183,10 +177,10 @@ export default async function Home() {
   }));
 
   const phones = [
-    { label: "Activity", text: "What the phone is doing now.", mock: <ActivityMock /> },
-    { label: "Connection", text: "The server, the join token and the name.", mock: <ConnectionMock /> },
-    { label: "Limits", text: "When it may work, and how much it may use.", mock: <PhoneLimitsMock /> },
-    { label: "Synapse Linux", text: "The companion that runs shell commands.", mock: <LinuxMock /> },
+    { label: "Activity", text: "What the phone is doing now.", mock: <LazyMock name="phone-activity" /> },
+    { label: "Connection", text: "The server, the join token and the name.", mock: <LazyMock name="phone-connection" /> },
+    { label: "Limits", text: "When it may work, and how much it may use.", mock: <LazyMock name="phone-limits" /> },
+    { label: "Synapse Linux", text: "The companion that runs shell commands.", mock: <LazyMock name="phone-linux" /> },
   ];
 
   return (
@@ -270,7 +264,7 @@ export default async function Home() {
             </div>
             <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
               <Mock label="Sign-in page that connects an assistant to a cluster" caption={SAMPLE}>
-                <Window title="Connect · synapse"><ConsentMock /></Window>
+                <Window title="Connect · synapse"><LazyMock name="consent" /></Window>
               </Mock>
               <Shell title="On your computer, with uv" text={"$ uvx synapsecloud-mcp login"} />
               <Shell title="Configuration of the client" text={MCP_CONFIG} />
