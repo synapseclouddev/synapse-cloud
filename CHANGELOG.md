@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.13.0 — 2026-12-28
+
+### Features
+- make the website easier to read for agents (#67) (#68)
+
 ## v0.12.0 — 2026-12-28
 
 ### Features
