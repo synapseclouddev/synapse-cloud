@@ -1,23 +1,28 @@
-import * as Sentry from "@sentry/nextjs";
-
 import { DESKTOP } from "@/lib/desktop";
-import { options, withoutSessions } from "@/lib/telemetry";
+
+type Sentry = typeof import("@sentry/nextjs");
+
+let sentry: Sentry | undefined;
 
 async function start() {
-  const { sentry } = (await (await fetch("/config")).json()) as { sentry?: string };
+  const { sentry: dsn } = (await (await fetch("/config")).json()) as { sentry?: string };
 
-  if (!sentry) {
+  if (!dsn) {
     return;
   }
 
-  Sentry.init({
-    ...options(sentry),
-    integrations: (defaults) => [...withoutSessions(defaults), Sentry.browserTracingIntegration({ webVitals: { ignore: ["cls", "inp", "lcp"] } })],
+  const [loaded, { options, withoutSessions }] = await Promise.all([import("@sentry/nextjs"), import("@/lib/telemetry")]);
+
+  loaded.init({
+    ...options(dsn),
+    integrations: (defaults) => [...withoutSessions(defaults), loaded.browserTracingIntegration({ webVitals: { ignore: ["cls", "inp", "lcp"] } })],
   });
+
+  sentry = loaded;
 }
 
 if (!DESKTOP) {
   start().catch(() => {});
 }
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+export const onRouterTransitionStart = (...transition: Parameters<Sentry["captureRouterTransitionStart"]>) => sentry?.captureRouterTransitionStart(...transition);

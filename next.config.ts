@@ -29,6 +29,7 @@ const web: NextConfig = {
   pageExtensions: ["ts", "tsx", "web.tsx"],
   async redirects() {
     return [
+      { source: "/favicon.ico", destination: "/icon.svg", permanent: true },
       { source: "/:page(nodes|jobs|run|workflows|reset)", destination: "/dashboard/:page", permanent: true },
     ];
   },

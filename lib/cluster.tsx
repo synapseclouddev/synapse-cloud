@@ -98,7 +98,7 @@ export function ClusterProvider({ children, onLeave }: { children: ReactNode; on
       await refresh();
 
       return true;
-    }, 1000);
+    }, 5000);
   }, [session, refresh]);
 
   return (
