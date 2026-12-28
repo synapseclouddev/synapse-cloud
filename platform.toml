@@ -27,7 +27,7 @@ stages = ["web-production"]
 image = "ghcr.io/synapseclouddev/synapse-cloud"
 port = 3000
 health = "/dashboard/nodes"
-env = { SYNAPSE_API = "https://server.synapsecloud.dev", SENTRY_DSN = "https://a701f5831e34f0d284fae67edb8084bb@o4512676958371840.ingest.us.sentry.io/4512676964925440" }
+env = { SYNAPSE_API = "https://server.synapsecloud.dev" }
 
 [[deploy.targets]]
 name = "image"
@@ -36,3 +36,10 @@ run_by = "github_actions"
 workflow = "image.yml"
 image = "ghcr.io/synapseclouddev/synapse-cloud"
 stages = ["release-production"]
+
+[[deploy.targets]]
+name = "pages"
+kind = "github-pages"
+run_by = "github_actions"
+workflow = "pages.yml"
+stages = ["githubpage-production"]
