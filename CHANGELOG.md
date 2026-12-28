@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.15.0 — 2026-12-28
+
+### Style
+- **landing:** refine the layout of the home page (#81) (#82)
+
 ## v0.14.1 — 2026-12-28
 
 ### Performance
